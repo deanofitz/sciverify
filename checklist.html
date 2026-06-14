@@ -1,0 +1,2473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verification Checklist — SciVerify</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=Figtree:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0f0e;
+    --paper: #f5f2eb;
+    --paper-dark: #ede9df;
+    --accent: #c8401a;
+    --accent-light: #e8835f;
+    --verified: #2d6a4f;
+    --contested: #e9730c;
+    --unconfirmed: #7b5ea7;
+    --self-ref: #1a5276;
+    --rule: #c8b89a;
+    --muted: #7a7060;
+    --step-bg: #f0ece3;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Figtree', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .nav-logo {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.4rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--accent); }
+
+  .nav-back {
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: color 0.2s;
+  }
+
+  .nav-back:hover { color: var(--ink); }
+
+  /* LAYOUT */
+  .page-wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 8rem 2rem 6rem;
+  }
+
+  /* HEADER */
+  .page-header {
+    margin-bottom: 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .page-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.8rem;
+  }
+
+  .page-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 2.6rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+
+  .page-subtitle {
+    font-size: 1rem;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 580px;
+  }
+
+  /* CLAIM INPUT */
+  .claim-box {
+    background: var(--step-bg);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 2rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .claim-box label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.8rem;
+  }
+
+  .claim-box textarea {
+    width: 100%;
+    min-height: 80px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 0.9rem 1rem;
+    font-family: 'Figtree', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 300;
+    color: var(--ink);
+    resize: vertical;
+    line-height: 1.5;
+    transition: border-color 0.2s;
+  }
+
+  .claim-box textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .claim-box textarea::placeholder { color: var(--rule); }
+
+  .start-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.6rem;
+    font-family: 'Figtree', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background 0.2s;
+  }
+
+  .start-btn:hover { background: #a83415; }
+
+  /* PROGRESS BAR */
+  .progress-wrap {
+    display: none;
+    margin-bottom: 2.5rem;
+  }
+
+  .progress-wrap.visible { display: block; }
+
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+  }
+
+  .progress-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .progress-label.active { color: var(--accent); }
+
+  .progress-track {
+    height: 3px;
+    background: var(--paper-dark);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* STEP CARDS */
+  .steps-container { display: none; }
+  .steps-container.visible { display: block; }
+
+  .step-card {
+    background: var(--step-bg);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+
+  .step-card.active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .step-card.completed {
+    opacity: 0.6;
+  }
+
+  .step-card.completed .step-body {
+    display: none;
+  }
+
+  .step-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.2rem 1.6rem;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .step-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    background: rgba(200, 64, 26, 0.08);
+    padding: 0.25rem 0.55rem;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  .step-title-text {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.15rem;
+    flex: 1;
+  }
+
+  .step-status {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.65rem;
+    border-radius: 2px;
+    display: none;
+  }
+
+  .step-status.done {
+    display: inline-block;
+    background: rgba(45, 106, 79, 0.12);
+    color: var(--verified);
+  }
+
+  .step-status.flagged {
+    display: inline-block;
+    background: rgba(233, 115, 12, 0.12);
+    color: var(--contested);
+  }
+
+  .step-body {
+    padding: 0 1.6rem 1.6rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .step-description {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.6;
+    padding: 1rem 0 1.2rem;
+  }
+
+  /* QUESTIONS */
+  .question-block {
+    margin-bottom: 1.4rem;
+    padding-bottom: 1.4rem;
+    border-bottom: 1px solid rgba(200, 184, 154, 0.4);
+  }
+
+  .question-block:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .question-text {
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 0.8rem;
+    line-height: 1.5;
+  }
+
+  .question-sub {
+    font-size: 0.8rem;
+    font-weight: 300;
+    color: var(--muted);
+    margin-top: -0.5rem;
+    margin-bottom: 0.8rem;
+    line-height: 1.5;
+  }
+
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .option-btn {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    border-radius: 2px;
+    font-family: 'Figtree', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 400;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .option-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .option-btn.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  .flag-note {
+    margin-top: 0.8rem;
+    padding: 0.7rem 1rem;
+    background: rgba(233, 115, 12, 0.08);
+    border-left: 3px solid var(--contested);
+    font-size: 0.82rem;
+    color: var(--ink);
+    line-height: 1.5;
+    border-radius: 0 2px 2px 0;
+    display: none;
+  }
+
+  .flag-note.visible { display: block; }
+
+  .tool-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    text-decoration: none;
+    margin-top: 0.6rem;
+    transition: opacity 0.2s;
+  }
+
+  .tool-link:hover { opacity: 0.7; }
+
+  /* STEP NAVIGATION */
+  .step-nav {
+    display: flex;
+    gap: 0.8rem;
+    margin-top: 1.4rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .next-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 0.65rem 1.4rem;
+    font-family: 'Figtree', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background 0.2s;
+  }
+
+  .next-btn:hover { background: #a83415; }
+  .next-btn:disabled { background: var(--rule); cursor: not-allowed; }
+
+  .skip-btn {
+    background: none;
+    color: var(--muted);
+    border: 1px solid var(--rule);
+    padding: 0.65rem 1.2rem;
+    font-family: 'Figtree', sans-serif;
+    font-size: 0.82rem;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+
+  .skip-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+  /* OUTPUT */
+  .output-card {
+    display: none;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 4px;
+    padding: 2.5rem;
+    margin-top: 2rem;
+    animation: fadeUp 0.4s ease forwards;
+  }
+
+  .output-card.visible { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .output-label-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .output-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.4rem 0.9rem;
+    border-radius: 2px;
+    font-weight: 500;
+  }
+
+  .badge-verified { background: rgba(45,106,79,0.25); color: #6fcf97; }
+  .badge-contested { background: rgba(233,115,12,0.25); color: #f2994a; }
+  .badge-unconfirmed { background: rgba(123,94,167,0.25); color: #bb6bd9; }
+  .badge-self-ref { background: rgba(26,82,118,0.25); color: #5dade2; }
+  .badge-screen-clear { background: rgba(120,130,140,0.22); color: #aab3bd; }
+  .badge-screen-concern { background: rgba(233,170,12,0.22); color: #f2c94c; }
+  .badge-screen-serious { background: rgba(233,115,12,0.25); color: #f2994a; }
+  .badge-screen-stop { background: rgba(192,57,43,0.28); color: #e57373; }
+
+  .output-claim {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.2rem;
+    font-style: italic;
+    opacity: 0.7;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  .output-section {
+    margin-bottom: 1.2rem;
+  }
+
+  .output-section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(245,242,235,0.4);
+    margin-bottom: 0.5rem;
+  }
+
+  .output-flags {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .output-flags li {
+    font-size: 0.85rem;
+    padding: 0.5rem 0.8rem;
+    background: rgba(245,242,235,0.06);
+    border-radius: 2px;
+    border-left: 2px solid rgba(245,242,235,0.15);
+    line-height: 1.4;
+  }
+
+  .output-flags li.flag-warn {
+    border-left-color: #f2994a;
+  }
+
+  .output-flags li.flag-ok {
+    border-left-color: #6fcf97;
+  }
+
+  .restart-btn {
+    margin-top: 1.8rem;
+    background: none;
+    color: rgba(245,242,235,0.5);
+    border: 1px solid rgba(245,242,235,0.2);
+    padding: 0.65rem 1.4rem;
+    font-family: 'Figtree', sans-serif;
+    font-size: 0.82rem;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+
+  .restart-btn:hover {
+    color: var(--paper);
+    border-color: rgba(245,242,235,0.5);
+  }
+
+  /* MODE SELECTOR */
+  .mode-selector {
+    display: flex;
+    gap: 0;
+    margin-bottom: 2.5rem;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .mode-btn {
+    flex: 1;
+    padding: 1rem 1.5rem;
+    background: var(--paper);
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.2s;
+    border-right: 1px solid var(--rule);
+  }
+
+  .mode-btn:last-child { border-right: none; }
+
+  .mode-btn.active {
+    background: var(--ink);
+  }
+
+  .mode-btn-label {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.05rem;
+    display: block;
+    margin-bottom: 0.2rem;
+    color: var(--ink);
+    transition: color 0.2s;
+  }
+
+  .mode-btn.active .mode-btn-label { color: var(--paper); }
+
+  .mode-btn-desc {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.4;
+    transition: color 0.2s;
+  }
+
+  .mode-btn.active .mode-btn-desc { color: rgba(245,242,235,0.55); }
+
+  /* Ensure active mode button is always visible on mobile */
+  @media (max-width: 640px) {
+    .mode-btn.active {
+      order: -1;
+    }
+  }
+
+  /* SIMPLE MODE STEPS */
+  .simple-step { display: none; }
+  .simple-step.active-simple { display: block; }
+  .simple-step[data-completed="true"] {
+    display: block;
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  .simple-step[data-completed="true"] .step-head {
+    pointer-events: all;
+  }
+  .simple-step[data-completed="true"] .step-head::after {
+    content: '← tap to go back';
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-left: auto;
+  }
+
+  .simple-question {
+    margin-bottom: 2rem;
+  }
+
+  .simple-do {
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
+    margin-bottom: 0.5rem;
+  }
+
+  .simple-why {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 1.2rem;
+  }
+
+  .simple-researcher {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    background: rgba(200,64,26,0.06);
+    border-left: 3px solid var(--accent);
+    padding: 0.7rem 0.9rem;
+    border-radius: 0 3px 3px 0;
+    margin-bottom: 1.4rem;
+  }
+
+  .simple-researcher-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    white-space: nowrap;
+    padding-top: 0.1rem;
+  }
+
+  .simple-researcher-text {
+    font-size: 0.82rem;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  /* CARD SELECTOR for Step 1 */
+  .card-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.7rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .card-option {
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    border-radius: 3px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+  }
+
+  .card-option:hover {
+    border-color: var(--accent);
+  }
+
+  .card-option.selected {
+    border-color: var(--accent);
+    background: rgba(200,64,26,0.06);
+  }
+
+  .card-option-title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    display: block;
+    margin-bottom: 0.3rem;
+    color: var(--ink);
+  }
+
+  .card-option-example {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  .simple-textarea {
+    width: 100%;
+    min-height: 70px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 0.9rem 1rem;
+    font-family: 'Figtree', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 300;
+    color: var(--ink);
+    resize: vertical;
+    line-height: 1.5;
+    transition: border-color 0.2s;
+    margin-bottom: 0.6rem;
+  }
+
+  .simple-textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .simple-textarea::placeholder { color: var(--rule); }
+
+  .simple-yes-no {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  .yn-btn {
+    padding: 0.6rem 1.4rem;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    border-radius: 2px;
+    font-family: 'Figtree', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--ink);
+  }
+
+  .yn-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .yn-btn.selected { background: var(--accent); border-color: var(--accent); color: white; }
+
+  .simple-flag {
+    margin-top: 0.8rem;
+    padding: 0.7rem 1rem;
+    background: rgba(233,115,12,0.08);
+    border-left: 3px solid var(--contested);
+    font-size: 0.82rem;
+    color: var(--ink);
+    line-height: 1.5;
+    border-radius: 0 2px 2px 0;
+    display: none;
+  }
+
+  .simple-flag.visible { display: block; }
+
+  .simple-note {
+    margin-top: 0.8rem;
+    padding: 0.7rem 1rem;
+    background: rgba(45,106,79,0.07);
+    border-left: 3px solid var(--verified);
+    font-size: 0.82rem;
+    color: var(--ink);
+    line-height: 1.5;
+    border-radius: 0 2px 2px 0;
+    display: none;
+  }
+
+  .simple-note.visible { display: block; }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    nav { padding: 1rem 1.2rem; }
+    nav > div { gap: 0.9rem; }
+    .nav-back { font-size: 0.7rem; gap: 0.3rem; }
+    .page-wrap { padding: 6rem 1.2rem 4rem; }
+    .page-title { font-size: 1.9rem; }
+    .progress-labels { display: none; }
+    .card-options { grid-template-columns: 1fr; }
+    .mode-selector { flex-direction: column; }
+    .mode-btn { border-right: none; border-bottom: 1px solid var(--rule); }
+    .mode-btn:last-child { border-bottom: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Sci<span>Verify</span></a>
+  <div style="display:flex; align-items:center; gap:1.6rem;">
+    <a href="faq.html" class="nav-back">↗ Tips &amp; Tricks</a>
+    <a href="index.html" class="nav-back">← Back to home</a>
+  </div>
+</nav>
+
+<div class="page-wrap">
+
+  <!-- MODE SELECTOR -->
+  <div class="mode-selector">
+    <button class="mode-btn active" id="modeSimpleBtn" onclick="setMode('simple')">
+      <span class="mode-btn-label">Guided</span>
+      <span class="mode-btn-desc">Walks you through each question in plain English — no science background needed.</span>
+    </button>
+    <button class="mode-btn" id="modeAdvancedBtn" onclick="setMode('advanced')">
+      <span class="mode-btn-label">Full checklist</span>
+      <span class="mode-btn-desc">Assumes some science familiarity — technical terms and all source checks.</span>
+    </button>
+  </div>
+
+  <div class="page-header">
+    <div class="page-label" id="pageLabel">Verification Checklist — Guided</div>
+    <h1 class="page-title">Is this claim trustworthy?</h1>
+    <p class="page-subtitle" id="pageSubtitle">Answer each question in plain English. We'll flag any problems and tell you what the evidence shows.</p>
+  </div>
+
+  <!-- SIMPLE MODE -->
+  <div id="simpleMode" style="display:block;">
+
+    <!-- STICKY CLAIM BAR (hidden until claim entered) -->
+    <div id="stickyClaimBar" style="display:none; position:fixed; top:57px; left:0; right:0; z-index:99; background:var(--ink); color:var(--paper); padding:0.6rem 2rem; font-family:'Figtree',sans-serif; font-size:0.82rem; border-bottom:1px solid rgba(255,255,255,0.1);">
+      <span style="font-family:'DM Mono',monospace; font-size:0.65rem; letter-spacing:0.1em; text-transform:uppercase; color:rgba(245,242,235,0.4); margin-right:0.6rem;">Checking:</span>
+      <span id="stickyClaimText" style="font-style:italic; opacity:0.85;"></span>
+    </div>
+
+    <!-- SIMPLE STEP 0 -->
+    <div class="simple-step active-simple" id="simpleStep0">
+      <div class="step-card active">
+        <div class="step-head">
+          <span class="step-number">Step 0</span>
+          <span class="step-title-text">Understanding the claim</span>
+        </div>
+        <div class="step-body">
+
+          <div class="simple-question">
+            <p class="simple-do">What claim do you want to check?</p>
+            <p class="simple-why">Write it in your own words — one sentence. This stays visible as you work through each step so you don't lose track of what you're checking.</p>
+            <textarea class="simple-textarea" id="simpleClaim" placeholder="e.g. People with heart disease get overweight at the same rate as everyone else…" oninput="updateStickyBar()"></textarea>
+            <div class="simple-researcher">
+              <span class="simple-researcher-label">Researchers call this</span>
+              <span class="simple-researcher-text">Claim decomposition — separating exactly what is being asserted before any verification begins. It's Step 0 of the Science Verification Checklist.</span>
+            </div>
+          </div>
+
+          <div class="simple-question">
+            <p class="simple-do">Where are you starting from?</p>
+            <p class="simple-why">Different starting points need different first steps. Pick the one that matches your situation.</p>
+            <div class="simple-yes-no">
+              <button class="yn-btn" onclick="selectSimple(this, 's0start', 'news')">I saw it in a news article or social media</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's0start', 'paper')">Someone sent me a paper or study</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's0start', 'stat')">I heard a statistic I want to check</button>
+            </div>
+            <div class="simple-flag" id="sflag-s0start-news">Good starting point. The first thing to do is find the original study behind the headline — headlines often exaggerate or simplify what a study actually found. We'll do that in Step 2.</div>
+            <div class="simple-flag" id="sflag-s0start-stat" style="border-left-color: var(--unconfirmed); background: rgba(123,94,167,0.08);">Statistics can be misleading depending on context. We'll help you find where it came from and what it actually means.</div>
+          </div>
+
+          <div class="simple-question">
+            <p class="simple-do">Is it saying more than one thing?</p>
+            <p class="simple-why">Claims are often bundled. "X causes Y and is more dangerous than Z" is actually two separate claims — they need to be checked separately.</p>
+            <div class="simple-yes-no">
+              <button class="yn-btn" onclick="selectSimple(this, 's0multi', 'yes')">Yes — it seems to be saying a few things</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's0multi', 'no')">No — it's one clear claim</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's0multi', 'unsure')">Not sure</button>
+            </div>
+            <div class="simple-flag" id="sflag-s0multi">Try to list each separate claim before continuing. Verifying a bundled claim as one thing is one of the most common errors — even scientists do it.</div>
+          </div>
+
+          <div class="simple-question">
+            <p class="simple-do">Does it use a number or percentage? For example: "doubles your risk" or "reduces cases by 40%"</p>
+            <p class="simple-why">Numbers in headlines sound precise but are often missing crucial context. "Doubles your risk" sounds terrifying — but doubles from what? A tiny risk doubled is still a tiny risk. We'll help you find the real numbers behind it later.</p>
+            <div class="simple-yes-no">
+              <button class="yn-btn" onclick="selectSimple(this, 's0num', 'yes')">Yes — there's a number or percentage</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's0num', 'no')">No</button>
+            </div>
+            <div class="simple-note" id="snote-s0num">Noted. We'll track down what that number actually means in Step 2.</div>
+            <div class="simple-researcher">
+              <span class="simple-researcher-label">Researchers call this</span>
+              <span class="simple-researcher-text">Relative vs absolute risk — one of the most common ways health statistics mislead in reporting.</span>
+            </div>
+          </div>
+
+          <div class="simple-question">
+            <p class="simple-do">Is it saying something causes something else?</p>
+            <p class="simple-why">"Smoking causes cancer" and "smoking is linked to cancer" are very different claims. Proving something causes something is much harder than showing a link. This matters a lot for how we check it.</p>
+            <div class="simple-yes-no">
+              <button class="yn-btn" onclick="selectSimple(this, 's0causal', 'yes')">Yes — it says X causes Y</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's0causal', 'linked')">It says X is linked to Y</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's0causal', 'no')">Neither</button>
+            </div>
+            <div class="simple-flag" id="sflag-s0causal">Causal claims need the strongest type of evidence — a randomised controlled trial or systematic review. We'll check whether this one has it.</div>
+          </div>
+
+          <div class="step-nav">
+            <button class="next-btn" onclick="simpleNextStep(0)">Next: What kind of claim is it? →</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- SIMPLE STEP 1 -->
+    <div class="simple-step" id="simpleStep1">
+      <div class="step-card active">
+        <div class="step-head">
+          <span class="step-number">Step 1</span>
+          <span class="step-title-text">What kind of claim is it?</span>
+        </div>
+        <div class="step-body">
+
+          <div class="simple-question">
+            <p class="simple-do">Pick the type of headline that best matches. Headlines often overstate what a study actually found — knowing the type helps us know what to check.</p>
+            <p class="simple-why">Different claim types need different evidence. A claim that something causes something needs much stronger proof than a claim that two things are connected.</p>
+
+            <div class="card-options">
+              <button class="card-option" onclick="selectCard(this, 's1type', 'causes')">
+                <span class="card-option-title">"X causes Y"</span>
+                <span class="card-option-example">"Eating red meat causes cancer"</span>
+              </button>
+              <button class="card-option" onclick="selectCard(this, 's1type', 'risk')">
+                <span class="card-option-title">"X increases / reduces risk"</span>
+                <span class="card-option-example">"Coffee reduces risk of Alzheimer's by 30%"</span>
+              </button>
+              <button class="card-option" onclick="selectCard(this, 's1type', 'discover')">
+                <span class="card-option-title">"Scientists discover X"</span>
+                <span class="card-option-example">"Scientists discover gene linked to depression"</span>
+              </button>
+              <button class="card-option" onclick="selectCard(this, 's1type', 'linked')">
+                <span class="card-option-title">"X is linked to Y"</span>
+                <span class="card-option-example">"Social media linked to anxiety in teenagers"</span>
+              </button>
+              <button class="card-option" onclick="selectCard(this, 's1type', 'study')">
+                <span class="card-option-title">"New study shows X"</span>
+                <span class="card-option-example">"New study shows vitamin D prevents Covid"</span>
+              </button>
+              <button class="card-option" onclick="selectCard(this, 's1type', 'safe')">
+                <span class="card-option-title">"X is safe / dangerous"</span>
+                <span class="card-option-example">"This common painkiller is more dangerous than thought"</span>
+              </button>
+              <button class="card-option" onclick="selectCard(this, 's1type', 'theory')" style="grid-column: 1 / -1;">
+                <span class="card-option-title">"New theory explains X"</span>
+                <span class="card-option-example">A new framework, model, or idea — not new data. e.g. "New theory explains dark matter without new particles"</span>
+              </button>
+              <button class="card-option" onclick="selectCard(this, 's1type', 'other')" style="grid-column: 1 / -1;">
+                <span class="card-option-title">Something else</span>
+                <span class="card-option-example">Doesn't fit any of the above</span>
+              </button>
+            </div>
+
+            <div class="simple-flag" id="sflag-s1type-causes">This is the hardest type of claim to prove. Cause and effect requires the strongest evidence — a randomised controlled trial or a large systematic review. We'll check whether this study has that.</div>
+            <div class="simple-flag" id="sflag-s1type-risk">Risk claims often use relative numbers that sound bigger than they are. We'll make sure we find the real numbers behind the percentage.</div>
+            <div class="simple-flag" id="sflag-s1type-discover">One discovery does not mean something is proven. Science works through repetition — we'll check whether other researchers have found the same thing.</div>
+            <div class="simple-flag" id="sflag-s1type-study">"New study shows" is one of the most overused phrases in science reporting. One study is rarely enough. We'll check whether this finding has been confirmed by others.</div>
+            <div class="simple-flag" id="sflag-s1type-theory">This is a theory paper — it's judged differently from studies that collect new data. Instead of sample sizes or trial design, we'll check whether its assumptions are stated clearly and whether its predictions have actually been tested.</div>
+
+            <div class="simple-researcher">
+              <span class="simple-researcher-label">Researchers call this</span>
+              <span class="simple-researcher-text">Triage — identifying the claim type before verification begins, so the right evidence threshold is applied. It's Step 1 of the Science Verification Checklist.</span>
+            </div>
+          </div>
+
+          <div class="step-nav">
+            <button class="next-btn" onclick="simpleNextStep(1)">Next: Where did this come from? →</button>
+            <button class="skip-btn" onclick="simpleNextStep(1)">Skip for now</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- SIMPLE STEP 2 (THEORY BRANCH) -->
+    <div class="simple-step" id="simpleStep2Theory">
+      <div class="step-card active">
+        <div class="step-head">
+          <span class="step-number">Step 2</span>
+          <span class="step-title-text">Is this a sound theory?</span>
+        </div>
+        <div class="step-body">
+
+          <p class="step-description">Theory papers don't collect new data, so the usual checks (sample size, trial design) don't apply. Instead, we check whether the reasoning holds up and whether it's been tested.</p>
+
+          <div class="simple-question">
+            <p class="simple-do">Has this paper been withdrawn or corrected?</p>
+            <p class="simple-why">This still applies to theory papers. Retraction Watch is a free database that tracks every withdrawn paper — over 64,000 of them.</p>
+            <p class="simple-why" style="margin-top:0.6rem;"><strong>How to use it:</strong> Click the link below, type the title of the paper, and press enter. If nothing comes up, that's a good sign.</p>
+            <a href="https://retractionwatch.com" target="_blank" class="tool-link" style="margin-bottom:0.8rem; display:inline-flex;">↗ Open Retraction Watch</a>
+            <div class="simple-yes-no">
+              <button class="yn-btn" onclick="selectSimple(this, 's2trretract', 'clear')">Searched — nothing found (good sign)</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's2trretract', 'retracted')">Found a match — it's been withdrawn</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's2trretract', 'notyet')">Haven't checked yet</button>
+            </div>
+            <div class="simple-flag" id="sflag-s2trretract-retracted">Stop here. A withdrawn paper cannot be used as evidence, theory or otherwise.</div>
+            <div class="simple-flag" id="sflag-s2trretract-notyet">Check before continuing — it only takes a minute and it's the most important step.</div>
+          </div>
+
+          <div class="simple-question">
+            <p class="simple-do">Does the paper clearly state the assumptions its argument depends on?</p>
+            <p class="simple-why">Every theory starts from somewhere — certain things taken as given before the reasoning begins. If those starting points aren't spelled out, it's hard to tell whether the conclusion actually follows, or whether it's just been assumed from the start.</p>
+            <div class="simple-yes-no">
+              <button class="yn-btn" onclick="selectSimple(this, 's2trassume', 'clear')">Yes — they're laid out explicitly</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's2trassume', 'buried')">They're there, but you have to dig for them</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's2trassume', 'unsure')">Not sure / couldn't find them</button>
+            </div>
+            <div class="simple-flag" id="sflag-s2trassume-buried">If the starting assumptions aren't clearly stated, the argument is harder to challenge or check. Treat this as a weakness in the paper, even if the maths or logic that follows is sound.</div>
+            <div class="simple-flag" id="sflag-s2trassume-unsure">Same issue — if you can't find the assumptions, neither can most readers. That's worth flagging.</div>
+            <div class="simple-researcher">
+              <span class="simple-researcher-label">Researchers call this</span>
+              <span class="simple-researcher-text">Internal consistency — whether the conclusions actually follow from explicitly stated assumptions. Theory Paper Assessment Module, Part 2.1.</span>
+            </div>
+          </div>
+
+          <div class="simple-question">
+            <p class="simple-do">Does the theory make new predictions that could be tested — and have they been tested?</p>
+            <p class="simple-why">A theory that only explains things we already know is weaker than one that predicts something new and specific enough to be proven wrong. Whether it's right or wrong matters less at this stage than whether it can be checked at all.</p>
+            <div class="simple-yes-no">
+              <button class="yn-btn" onclick="selectSimple(this, 's2trpredict', 'confirmed')">Yes — and independent researchers have confirmed them</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's2trpredict', 'untested')">Yes — but no one has tested them yet</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's2trpredict', 'mixed')">Yes — but tests gave mixed or negative results</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's2trpredict', 'none')">No — it only explains things we already knew</button>
+            </div>
+            <div class="simple-flag" id="sflag-s2trpredict-confirmed">This is the strongest position a theory can be in — but cite the studies that confirmed the prediction, not just this paper, when you reference the finding.</div>
+            <div class="simple-flag" id="sflag-s2trpredict-untested">The theory has testable content, but nothing has confirmed it yet. Treat it as an idea worth watching, not as an established finding.</div>
+            <div class="simple-flag" id="sflag-s2trpredict-mixed">Some tests have not supported this theory. This is a live dispute — describe what's been confirmed and what hasn't, rather than picking a side.</div>
+            <div class="simple-flag" id="sflag-s2trpredict-none">A theory that only explains existing data, with no new predictions, is weaker — it's harder to tell whether it's actually right or just a story that happens to fit.</div>
+            <div class="simple-researcher">
+              <span class="simple-researcher-label">Researchers call this</span>
+              <span class="simple-researcher-text">Predictive content and falsifiability — Theory Paper Assessment Module, Part 2.2, and the falsifiability test in Epistemic Foundations.</span>
+            </div>
+          </div>
+
+          <div class="simple-question">
+            <p class="simple-do">Is this paper more than about five years old, and is it being cited as if it's still the current thinking?</p>
+            <p class="simple-why">Ideas move on. A theory that was a serious contender five or ten years ago may since have been revised, superseded, or quietly dropped — even if no one formally retracted it.</p>
+            <p class="simple-why" style="margin-top:0.6rem;"><strong>How to check:</strong> Search Semantic Scholar for the paper and look at how recent papers cite it — as current and accepted, or as historical / superseded?</p>
+            <a href="https://www.semanticscholar.org" target="_blank" class="tool-link" style="margin-bottom:0.8rem; display:inline-flex;">↗ Open Semantic Scholar</a>
+            <div class="simple-yes-no">
+              <button class="yn-btn" onclick="selectSimple(this, 's2trcurrent', 'recent')">No — it's recent, or not being presented as current</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's2trcurrent', 'current')">Yes — and it still seems to be the accepted view</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's2trcurrent', 'superseded')">Yes — and newer work seems to have replaced or revised it</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's2trcurrent', 'unsure')">Not sure</button>
+            </div>
+            <div class="simple-flag" id="sflag-s2trcurrent-superseded">If newer work has replaced this theory, citing the older paper as current evidence is misleading — even if the original paper was sound when it was published. Name the superseding work.</div>
+            <div class="simple-flag" id="sflag-s2trcurrent-unsure">Worth checking before relying on this paper as current evidence — search Semantic Scholar and see whether recent citations treat it as live or historical.</div>
+            <div class="simple-researcher">
+              <span class="simple-researcher-label">Researchers call this</span>
+              <span class="simple-researcher-text">Subsequent empirical development check — Theory Paper Assessment Module, Part 4.</span>
+            </div>
+          </div>
+
+          <div class="step-nav">
+            <button class="next-btn" onclick="simpleNextStepTheory2()">Next: Who paid for this? →</button>
+            <button class="skip-btn" onclick="simpleGoBackFromTheory2()">← Back</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- SIMPLE STEP 2 -->
+    <div class="simple-step" id="simpleStep2">
+      <div class="step-card active">
+        <div class="step-head">
+          <span class="step-number">Step 2</span>
+          <span class="step-title-text">Where did this come from?</span>
+        </div>
+        <div class="step-body">
+
+          <div class="simple-question">
+            <p class="simple-do">Does the article you read link to or name the original study?</p>
+            <p class="simple-why">Good science reporting links to or clearly names the paper it's based on. If it doesn't, that's already a signal — and if it does, it can save you a search later.</p>
+            <div class="simple-yes-no">
+              <button class="yn-btn" onclick="selectSimple(this, 's2cite', 'linked')">Yes — there's a direct link to the paper</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's2cite', 'named')">It names the study but doesn't link to it</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's2cite', 'none')">No source is mentioned at all</button>
+            </div>
+            <div class="simple-flag" id="sflag-s2cite-linked">Good — open that link. You can use it directly for the retraction and journal checks below, which may save you a search.</div>
+            <div class="simple-flag" id="sflag-s2cite-named">Use that title to search directly in the next two questions — searching the exact title is faster and more reliable than searching by topic.</div>
+            <div class="simple-flag" id="sflag-s2cite-none">Red flag. An article reporting on research should name or link its source. Be extra cautious with this claim until you find the actual study yourself.</div>
+            <div class="simple-researcher">
+              <span class="simple-researcher-label">Researchers call this</span>
+              <span class="simple-researcher-text">Source transparency — whether reporting links back to the original research. Its absence is itself a quality signal about the reporting.</span>
+            </div>
+          </div>
+
+          <div class="simple-question">
+            <p class="simple-do">Has this study been withdrawn or corrected?</p>
+            <p class="simple-why">Sometimes studies get pulled after publication because errors were found. Retraction Watch is a free database that tracks every withdrawn paper — over 64,000 of them.</p>
+            <p class="simple-why" style="margin-top:0.6rem;"><strong>How to use it:</strong> Click the link below. A search box will appear. Type the title of the paper and press enter. If nothing comes up — that's a good sign, the paper hasn't been flagged. If a result appears that matches your paper — it has been withdrawn and cannot be used as evidence.</p>
+            <a href="https://retractionwatch.com" target="_blank" class="tool-link" style="margin-bottom:0.8rem; display:inline-flex;">↗ Open Retraction Watch</a>
+            <div class="simple-yes-no">
+              <button class="yn-btn" onclick="selectSimple(this, 's2retract', 'clear')">Searched — nothing found (good sign)</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's2retract', 'retracted')">Found a match — it's been withdrawn</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's2retract', 'notyet')">Haven't checked yet</button>
+            </div>
+            <div class="simple-flag" id="sflag-s2retract-retracted">Stop here. A withdrawn study cannot be used as evidence. The claim it supported is no longer valid.</div>
+            <div class="simple-flag" id="sflag-s2retract-notyet">Check before continuing — it only takes a minute and it's the most important step.</div>
+            <div class="simple-researcher">
+              <span class="simple-researcher-label">Researchers call this</span>
+              <span class="simple-researcher-text">Retraction check — mandatory before any source is used. It's the first gate in the Science Verification Checklist.</span>
+            </div>
+          </div>
+
+          <div class="simple-question">
+            <p class="simple-do">Is this from a proper scientific journal?</p>
+            <p class="simple-why">Anyone can publish a blog or press release. A scientific journal puts research through expert review before publishing. The easiest way to check is to search for the exact paper title on Google Scholar.</p>
+            <p class="simple-why" style="margin-top:0.6rem;"><strong>How to use it:</strong> Click the link below. In the search box, type the paper title inside quotation marks — for example: "Overweight and Obesity in Patients with Congenital Heart Disease". The quotation marks are important — without them, Google Scholar searches each word separately and returns thousands of unrelated results.</p>
+            <p class="simple-why" style="margin-top:0.6rem;"><strong>What to look for:</strong> If a result appears with a journal name next to it — such as Nature, The Lancet, BMJ, or PLOS ONE — it's a real peer-reviewed paper. If only news articles or blogs appear, the original study hasn't been located yet. If nothing appears at all, the study may not exist or the title may be wrong.</p>
+            <a href="https://scholar.google.com" target="_blank" class="tool-link" style="margin-bottom:0.8rem; display:inline-flex;">↗ Open Google Scholar</a>
+            <div class="simple-yes-no">
+              <button class="yn-btn" onclick="selectSimple(this, 's2journal', 'yes')">Found it — with a journal name</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's2journal', 'no')">Only blogs or news articles came up</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's2journal', 'nothing')">Nothing came up at all</button>
+            </div>
+            <div class="simple-flag" id="sflag-s2journal-no">The original study hasn't been located. Find the source paper before treating the claim as verified.</div>
+            <div class="simple-flag" id="sflag-s2journal-nothing">The study may not exist or the title may be wrong. Check the original headline or article for a link to the actual paper.</div>
+            <div class="simple-researcher">
+              <span class="simple-researcher-label">Researchers call this</span>
+              <span class="simple-researcher-text">Peer review status — whether independent experts checked the research before publication. It's Step 1 of the Science Verification Checklist.</span>
+            </div>
+          </div>
+
+          <div class="simple-question">
+            <p class="simple-do">Have other researchers found the same thing?</p>
+            <p class="simple-why">One study is rarely enough. Science becomes reliable when multiple independent teams reach the same conclusion. Semantic Scholar is a free research database where you can search for other studies on the same topic.</p>
+            <p class="simple-why" style="margin-top:0.6rem;"><strong>How to use it:</strong> Click the link below. Type a few keywords about the topic — not the exact title, just the subject. For example: "obesity congenital heart disease". Look at how many results appear and whether they seem to agree or disagree with the claim you're checking.</p>
+            <a href="https://www.semanticscholar.org" target="_blank" class="tool-link" style="margin-bottom:0.8rem; display:inline-flex;">↗ Open Semantic Scholar</a>
+            <div class="simple-yes-no">
+              <button class="yn-btn" onclick="selectSimple(this, 's2replicate', 'yes')">Several studies — they mostly agree</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's2replicate', 'mixed')">Several studies — they disagree</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's2replicate', 'no')">Only one or two studies found</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's2replicate', 'unsure')">Not sure how to read the results</button>
+            </div>
+            <div class="simple-flag" id="sflag-s2replicate-no">Single study flag. Treat this finding as provisional — it may be right, but it hasn't been confirmed yet by independent researchers.</div>
+            <div class="simple-flag" id="sflag-s2replicate-mixed">Mixed results flag. This claim is contested — different studies are reaching different conclusions. That's important context to include.</div>
+            <div class="simple-researcher">
+              <span class="simple-researcher-label">Researchers call this</span>
+              <span class="simple-researcher-text">Replication — whether independent researchers have reached the same conclusion. It's the most important test of whether a finding is reliable.</span>
+            </div>
+          </div>
+
+          <div class="step-nav">
+            <button class="next-btn" onclick="simpleNextStep(2)">Next: Who paid for this? →</button>
+            <button class="skip-btn" onclick="simpleGoBack(2)">← Back</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- SIMPLE STEP 3 -->
+    <div class="simple-step" id="simpleStep3">
+      <div class="step-card active">
+        <div class="step-head">
+          <span class="step-number">Step 3</span>
+          <span class="step-title-text">Who paid for this research?</span>
+        </div>
+        <div class="step-body">
+
+          <div class="simple-question">
+            <p class="simple-do">Find out who funded the study. Look at the bottom of the paper for a section called "Funding" or "Acknowledgements".</p>
+            <p class="simple-why">Research funded by companies with a financial interest in the outcome is more likely to reach conclusions that benefit the funder. This is documented across nutrition, pharmaceuticals, and energy research. It doesn't make the research wrong — but it changes how carefully you need to check it.</p>
+            <div class="simple-yes-no">
+              <button class="yn-btn" onclick="selectSimple(this, 's3fund', 'public')">Government, university, or charity funded</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's3fund', 'industry')">Funded by a company with an interest in the result</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's3fund', 'mixed')">Mix of public and industry funding</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's3fund', 'unknown')">Can't find funding information</button>
+            </div>
+            <div class="simple-flag" id="sflag-s3fund-industry">Industry funding flag. This doesn't mean the research is wrong — but it needs independent confirmation before treating it as settled. Check WhoFundsYou for the organisation.</div>
+            <div class="simple-flag" id="sflag-s3fund-mixed">Partial conflict flag. Note the industry funder and look for independent replication of the finding.</div>
+            <div class="simple-flag" id="sflag-s3fund-unknown">Funding not disclosed. Treat this the same as industry funded — unknown funding is itself a red flag in reputable research.</div>
+            <a href="https://whofundsyou.org" target="_blank" class="tool-link">↗ WhoFundsYou.org — check UK organisations</a>
+            <a href="https://www.opensecrets.org" target="_blank" class="tool-link" style="margin-left:1rem">↗ OpenSecrets — check US organisations</a>
+            <div class="simple-researcher">
+              <span class="simple-researcher-label">Researchers call this</span>
+              <span class="simple-researcher-text">Funding conflict check — part of the Science Funding Integrity Framework. Funding source is one of the strongest predictors of research outcome in several fields.</span>
+            </div>
+          </div>
+
+          <div class="step-nav">
+            <button class="next-btn" onclick="simpleNextStep(3)">Next: Was it done properly? →</button>
+            <button class="skip-btn" onclick="simpleGoBack(3)">← Back</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- SIMPLE STEP 4 -->
+    <div class="simple-step" id="simpleStep4">
+      <div class="step-card active">
+        <div class="step-head">
+          <span class="step-number">Step 4</span>
+          <span class="step-title-text">Was the research done properly?</span>
+        </div>
+        <div class="step-body">
+
+          <div class="simple-question">
+            <p class="simple-do">Does the study claim something causes something — or just that two things are connected?</p>
+            <p class="simple-why">"People who eat more vegetables live longer" is a connection. "Eating vegetables makes you live longer" is a cause. The first is much easier to show than the second. Proving cause requires a specific type of study — and many headlines claim cause when the research only shows connection.</p>
+            <p class="simple-why" style="margin-top:0.6rem;"><strong>Headline language tell:</strong> words like <em>causes, leads to, triggers, produces, results in</em> = causal claim. Words like <em>linked to, associated with, connected to, correlates with</em> = association only. Headlines often use causal language even when the study only found an association.</p>
+            <div class="simple-yes-no">
+              <button class="yn-btn" onclick="selectSimple(this, 's4causal', 'cause')">It claims cause — and the study is a randomised controlled trial</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's4causal', 'causeobs')">It claims cause — but the study just observed people</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's4causal', 'connection')">It only claims a connection, not a cause</button>
+            </div>
+            <div class="simple-flag" id="sflag-s4causal-causeobs">Causation from observation flag. Watching people and seeing patterns cannot prove cause — too many other factors could explain it. This is one of the most common errors in science reporting.</div>
+            <div class="simple-researcher">
+              <span class="simple-researcher-label">Researchers call this</span>
+              <span class="simple-researcher-text">Correlation vs causation — and RCT (randomised controlled trial), the study design needed to prove cause. It's covered in the Methodological Flaw Detection Guide.</span>
+            </div>
+          </div>
+
+          <div class="simple-question">
+            <p class="simple-do">If the claim uses a percentage or number — did you find what that number actually means in real terms?</p>
+            <p class="simple-why">Remember: "doubles your risk" of something rare is still very rare. The headline number is almost never the full story. Look for the actual number of people affected, not just the percentage change.</p>
+            <div class="simple-yes-no">
+              <button class="yn-btn" onclick="selectSimple(this, 's4risk', 'found')">Yes — I found the real numbers</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's4risk', 'notfound')">No — only percentages available</button>
+              <button class="yn-btn" onclick="selectSimple(this, 's4risk', 'na')">No numbers in this claim</button>
+            </div>
+            <div class="simple-flag" id="sflag-s4risk-notfound">Relative risk only flag. The claim is using a percentage without the real numbers behind it. This is the most common way health statistics mislead. Treat the claim with extra caution.</div>
+            <div class="simple-researcher">
+              <span class="simple-researcher-label">Researchers call this</span>
+              <span class="simple-researcher-text">Relative vs absolute risk — flagged in the Methodological Flaw Detection Guide as one of the most common and consequential statistical issues in health reporting.</span>
+            </div>
+          </div>
+
+          <div class="step-nav">
+            <button class="next-btn" onclick="generateSimpleOutput()">See your verdict →</button>
+            <button class="skip-btn" onclick="simpleGoBack(4)">← Back</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end simpleMode -->
+
+  <!-- CLAIM INPUT (Advanced) -->
+  <div class="claim-box" id="claimBox" style="display:none;">
+    <label for="claimInput">Enter the claim you want to verify</label>
+    <textarea id="claimInput" placeholder="e.g. Sugar reduces risk of heart disease by 40%…"></textarea>
+    <button class="start-btn" onclick="startChecklist()">Begin verification →</button>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-labels">
+      <span class="progress-label" id="pl0">Step 0</span>
+      <span class="progress-label" id="pl1">Step 1</span>
+      <span class="progress-label" id="pl2">Step 2</span>
+      <span class="progress-label" id="pl3">Step 3</span>
+      <span class="progress-label" id="pl4">Step 4</span>
+      <span class="progress-label" id="pl5">Step 5</span>
+      <span class="progress-label">Output</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <!-- STEPS -->
+  <div class="steps-container" id="stepsContainer">
+
+    <!-- STEP 0 -->
+    <div class="step-card" id="step0">
+      <div class="step-head" onclick="toggleStep(0)">
+        <span class="step-number">Step 0</span>
+        <span class="step-title-text">Decompose the claim</span>
+        <span class="step-status" id="status0"></span>
+      </div>
+      <div class="step-body">
+        <p class="step-description">Before verification begins, break the claim apart. Bundled claims cannot be labelled as a whole.</p>
+
+        <div class="question-block">
+          <p class="question-text">Does the claim contain more than one assertion?</p>
+          <div class="options">
+            <button class="option-btn" onclick="selectOption(this, 'q0a', 'yes')">Yes — I'll list each separately</button>
+            <button class="option-btn" onclick="selectOption(this, 'q0a', 'no')">No — single assertion</button>
+          </div>
+          <div class="flag-note" id="flag-q0a">List each component separately before proceeding. Never label a bundled claim as VERIFIED.</div>
+        </div>
+
+        <div class="question-block">
+          <p class="question-text">Does the claim mix a finding with a causal claim?</p>
+          <div class="options">
+            <button class="option-btn" onclick="selectOption(this, 'q0b', 'yes')">Yes</button>
+            <button class="option-btn" onclick="selectOption(this, 'q0b', 'no')">No</button>
+          </div>
+          <div class="flag-note" id="flag-q0b">Split it. Verify the association separately from the causal mechanism.</div>
+        </div>
+
+        <div class="question-block">
+          <p class="question-text">Does the claim use relative rather than absolute figures (e.g. "50% reduction in risk")?</p>
+          <div class="options">
+            <button class="option-btn" onclick="selectOption(this, 'q0c', 'yes')">Yes</button>
+            <button class="option-btn" onclick="selectOption(this, 'q0c', 'no')">No</button>
+          </div>
+          <div class="flag-note" id="flag-q0c">Convert to absolute numbers before proceeding. A "50% reduction" from 2% to 1% is not the same claim as from 20% to 10%.</div>
+        </div>
+
+        <div class="step-nav">
+          <button class="next-btn" onclick="completeStep(0)">Next: Triage →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="step-card" id="step1">
+      <div class="step-head" onclick="toggleStep(1)">
+        <span class="step-number">Step 1</span>
+        <span class="step-title-text">Triage</span>
+        <span class="step-status" id="status1"></span>
+      </div>
+      <div class="step-body">
+        <p class="step-description">Identify what kind of claim this is. The type determines the verification path.</p>
+
+        <div class="question-block">
+          <p class="question-text">What best describes this claim?</p>
+          <div class="options">
+            <button class="option-btn" onclick="selectOption(this, 'q1a', 'stat')">Specific statistic or figure</button>
+            <button class="option-btn" onclick="selectOption(this, 'q1a', 'causal')">Causal claim (X causes Y)</button>
+            <button class="option-btn" onclick="selectOption(this, 'q1a', 'single')">Single study cited as settled</button>
+            <button class="option-btn" onclick="selectOption(this, 'q1a', 'theory')">Theoretical framework or model</button>
+            <button class="option-btn" onclick="selectOption(this, 'q1a', 'consensus')">Consensus claim</button>
+            <button class="option-btn" onclick="selectOption(this, 'q1a', 'fringe')">Fringe or contrarian claim</button>
+          </div>
+          <div class="flag-note" id="flag-q1a"></div>
+        </div>
+
+        <div class="question-block">
+          <p class="question-text">Is this claim based on a preprint (arXiv, bioRxiv, medRxiv, SSRN)?</p>
+          <div class="options">
+            <button class="option-btn" onclick="selectOption(this, 'q1b', 'yes')">Yes</button>
+            <button class="option-btn" onclick="selectOption(this, 'q1b', 'no')">No / Don't know</button>
+          </div>
+          <div class="flag-note" id="flag-q1b">Preprint flagged. Apply the Preprint Handling Rule before proceeding — check for a published version first.<br><a href="https://retractionwatch.com" target="_blank" class="tool-link">↗ Retraction Watch</a></div>
+        </div>
+
+        <div class="question-block">
+          <p class="question-text">Is this claim from an industry-funded source?</p>
+          <div class="options">
+            <button class="option-btn" onclick="selectOption(this, 'q1c', 'yes')">Yes</button>
+            <button class="option-btn" onclick="selectOption(this, 'q1c', 'no')">No</button>
+            <button class="option-btn" onclick="selectOption(this, 'q1c', 'unknown')">Unknown</button>
+          </div>
+          <div class="flag-note" id="flag-q1c">Apply the Funding Integrity Framework at Step 4. Flag conflict explicitly in your output.</div>
+        </div>
+
+        <div class="question-block">
+          <p class="question-text">Does this claim rest entirely on the source's own metric, benchmark, or definition?</p>
+          <p class="question-sub">Ask: could anyone <em>outside</em> the source measure or test this? Watch for proprietary benchmarks ("our internal testing"), undefined marketing terms ("next-generation", "most accurate", "safest"), and industry self-assessments.</p>
+          <div class="options">
+            <button class="option-btn" onclick="selectOption(this, 'q1d', 'independent')">No — an outside body could measure or test this</button>
+            <button class="option-btn" onclick="selectOption(this, 'q1d', 'selfref')">Yes — only the source's own metric or wording proves it</button>
+            <button class="option-btn" onclick="selectOption(this, 'q1d', 'unsure')">Not sure</button>
+          </div>
+          <div class="flag-note" id="flag-q1d"></div>
+        </div>
+
+        <div class="step-nav">
+          <button class="next-btn" onclick="completeStep(1)">Next: Source retrieval →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step-card" id="step2">
+      <div class="step-head" onclick="toggleStep(2)">
+        <span class="step-number">Step 2</span>
+        <span class="step-title-text">Source retrieval</span>
+        <span class="step-status" id="status2"></span>
+      </div>
+      <div class="step-body">
+        <p class="step-description">Retrieve sources in priority order. Do not substitute your own knowledge for a missing source.</p>
+
+        <div class="question-block">
+          <p class="question-text">Retraction check — mandatory first. Have you checked Retraction Watch?</p>
+          <div class="options">
+            <button class="option-btn" onclick="selectOption(this, 'q2a', 'clear')">Checked — not retracted</button>
+            <button class="option-btn" onclick="selectOption(this, 'q2a', 'retracted')">Retracted</button>
+            <button class="option-btn" onclick="selectOption(this, 'q2a', 'not-yet')">Not checked yet</button>
+          </div>
+          <div class="flag-note" id="flag-q2a"></div>
+          <a href="https://retractionwatch.com" target="_blank" class="tool-link">↗ Open Retraction Watch</a>
+        </div>
+
+        <div class="question-block">
+          <p class="question-text">Have you located the primary peer-reviewed paper?</p>
+          <div class="options">
+            <button class="option-btn" onclick="selectOption(this, 'q2b', 'yes')">Yes — found it</button>
+            <button class="option-btn" onclick="selectOption(this, 'q2b', 'no')">No primary paper found</button>
+            <button class="option-btn" onclick="selectOption(this, 'q2b', 'preprint')">Only a preprint found</button>
+          </div>
+          <div class="flag-note" id="flag-q2b"></div>
+          <a href="https://www.semanticscholar.org" target="_blank" class="tool-link">↗ Semantic Scholar</a>
+        </div>
+
+        <div class="question-block">
+          <p class="question-text">Is there a systematic review or meta-analysis on this topic?</p>
+          <div class="options">
+            <button class="option-btn" onclick="selectOption(this, 'q2c', 'yes')">Yes — found one</button>
+            <button class="option-btn" onclick="selectOption(this, 'q2c', 'no')">No review found</button>
+          </div>
+          <div class="flag-note" id="flag-q2c">No systematic review found. Treat the finding as provisional — single studies are insufficient for most causal claims.</div>
+          <a href="https://www.cochranelibrary.com" target="_blank" class="tool-link">↗ Cochrane Library</a>
+        </div>
+
+        <div class="question-block">
+          <p class="question-text">Is the paper more than five years old?</p>
+          <div class="options">
+            <button class="option-btn" onclick="selectOption(this, 'q2d', 'yes')">Yes</button>
+            <button class="option-btn" onclick="selectOption(this, 'q2d', 'no')">No</button>
+          </div>
+          <div class="flag-note" id="flag-q2d">Search for subsequent empirical tests, corrections, and superseding work before treating this as current evidence.</div>
+        </div>
+
+        <div class="step-nav">
+          <button class="next-btn" onclick="completeStep(2)">Next: Corroboration →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step-card" id="step3">
+      <div class="step-head" onclick="toggleStep(3)">
+        <span class="step-number">Step 3</span>
+        <span class="step-title-text">Corroboration threshold</span>
+        <span class="step-status" id="status3"></span>
+      </div>
+      <div class="step-body">
+        <p class="step-description">Has the finding met the corroboration threshold required for its claim type?</p>
+
+        <div class="question-block">
+          <p class="question-text">Has the finding been independently replicated?</p>
+          <div class="options">
+            <button class="option-btn" onclick="selectOption(this, 'q3a', 'yes')">Yes — replicated</button>
+            <button class="option-btn" onclick="selectOption(this, 'q3a', 'partial')">Partially / mixed results</button>
+            <button class="option-btn" onclick="selectOption(this, 'q3a', 'no')">No replication found</button>
+          </div>
+          <div class="flag-note" id="flag-q3a"></div>
+        </div>
+
+        <div class="question-block">
+          <p class="question-text">Does a professional body (Royal Society, WHO, NASA, CDC) have a position on this claim?</p>
+          <div class="options">
+            <button class="option-btn" onclick="selectOption(this, 'q3b', 'supports')">Yes — supports the claim</button>
+            <button class="option-btn" onclick="selectOption(this, 'q3b', 'contradicts')">Yes — contradicts the claim</button>
+            <button class="option-btn" onclick="selectOption(this, 'q3b', 'no')">No position found</button>
+          </div>
+          <div class="flag-note" id="flag-q3b"></div>
+        </div>
+
+        <div class="question-block">
+          <p class="question-text">For causal claims: is the evidence from an RCT or systematic review? (Not just observational data)</p>
+          <div class="options">
+            <button class="option-btn" onclick="selectOption(this, 'q3c', 'rct')">RCT or systematic review</button>
+            <button class="option-btn" onclick="selectOption(this, 'q3c', 'observational')">Observational study only</button>
+            <button class="option-btn" onclick="selectOption(this, 'q3c', 'na')">Not a causal claim</button>
+          </div>
+          <div class="flag-note" id="flag-q3c">Causal claim based on observational data only. This is a significant methodological limitation. Label as CONTESTED.</div>
+        </div>
+
+        <div class="question-block">
+          <p class="question-text">When you looked for independent corroboration, what did you find?</p>
+          <p class="question-sub">This separates "couldn't find it" from "can't exist". A source counts as independent only if it isn't the same company, authors, or funder — and isn't the claimant re-measuring against their own standard.</p>
+          <div class="options">
+            <button class="option-btn" onclick="selectOption(this, 'q3d', 'independent')">Found a source independent of the claimant</button>
+            <button class="option-btn" onclick="selectOption(this, 'q3d', 'loops')">Found sources, but all trace back to the claimant</button>
+            <button class="option-btn" onclick="selectOption(this, 'q3d', 'nothing')">Found nothing — but an independent check could exist</button>
+          </div>
+          <div class="flag-note" id="flag-q3d"></div>
+        </div>
+
+        <div class="step-nav">
+          <button class="next-btn" onclick="completeStep(3)">Next: Funding check →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="step-card" id="step4">
+      <div class="step-head" onclick="toggleStep(4)">
+        <span class="step-number">Step 4</span>
+        <span class="step-title-text">Funding &amp; conflict check</span>
+        <span class="step-status" id="status4"></span>
+      </div>
+      <div class="step-body">
+        <p class="step-description">Funding source is one of the strongest predictors of research outcome in several fields. Mandatory for nutrition, pharmaceutical, energy, and climate claims.</p>
+
+        <div class="question-block">
+          <p class="question-text">Who funded this research? Check the paper's Acknowledgements section.</p>
+          <div class="options">
+            <button class="option-btn" onclick="selectOption(this, 'q4a', 'independent')">Public / charity / membership funded</button>
+            <button class="option-btn" onclick="selectOption(this, 'q4a', 'partial')">Partly industry funded</button>
+            <button class="option-btn" onclick="selectOption(this, 'q4a', 'industry')">Primarily industry funded</button>
+            <button class="option-btn" onclick="selectOption(this, 'q4a', 'undisclosed')">Not disclosed</button>
+          </div>
+          <div class="flag-note" id="flag-q4a"></div>
+          <a href="https://whofundsyou.org" target="_blank" class="tool-link">↗ WhoFundsYou.org (UK)</a>
+          <a href="https://www.opensecrets.org" target="_blank" class="tool-link" style="margin-left:1rem">↗ OpenSecrets (US)</a>
+        </div>
+
+        <div class="question-block">
+          <p class="question-text">Does the source have a documented history of producing research designed to reach predetermined conclusions?</p>
+          <div class="options">
+            <button class="option-btn" onclick="selectOption(this, 'q4b', 'yes')">Yes</button>
+            <button class="option-btn" onclick="selectOption(this, 'q4b', 'no')">No</button>
+            <button class="option-btn" onclick="selectOption(this, 'q4b', 'unknown')">Unknown</button>
+          </div>
+          <div class="flag-note" id="flag-q4b">AVOID tier. Do not cite as evidence. May be cited only as an example of motivated reasoning with explicit disclosure.</div>
+        </div>
+
+        <div class="step-nav">
+          <button class="next-btn" onclick="completeStep(4)">Next: Methodological quality →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5 -->
+    <div class="step-card" id="step5">
+      <div class="step-head" onclick="toggleStep(5)">
+        <span class="step-number">Step 5</span>
+        <span class="step-title-text">Methodological quality</span>
+        <span class="step-status" id="status5"></span>
+      </div>
+      <div class="step-body">
+        <p class="step-description">For empirical papers only. Peer review reduces but does not eliminate methodological errors.</p>
+
+        <div class="question-block">
+          <p class="question-text">Does the study claim causation based on observational data?</p>
+          <div class="options">
+            <button class="option-btn" onclick="selectOption(this, 'q5a', 'yes')">Yes</button>
+            <button class="option-btn" onclick="selectOption(this, 'q5a', 'no')">No</button>
+          </div>
+          <div class="flag-note" id="flag-q5a">Correlation/causation flaw. "Associated with" or "linked to" language indicates association only — do not report as causation.</div>
+        </div>
+
+        <div class="question-block">
+          <p class="question-text">Is the effect size reported as relative risk only (without absolute numbers)?</p>
+          <div class="options">
+            <button class="option-btn" onclick="selectOption(this, 'q5b', 'yes')">Yes — relative only</button>
+            <button class="option-btn" onclick="selectOption(this, 'q5b', 'both')">Both relative and absolute reported</button>
+            <button class="option-btn" onclick="selectOption(this, 'q5b', 'na')">Not applicable</button>
+          </div>
+          <div class="flag-note" id="flag-q5b">Relative risk without absolute numbers is the most common statistical manipulation in health reporting. Trace to absolute figures before accepting the claim.</div>
+        </div>
+
+        <div class="question-block">
+          <p class="question-text">Was the study pre-registered before data collection?</p>
+          <div class="options">
+            <button class="option-btn" onclick="selectOption(this, 'q5c', 'yes')">Yes</button>
+            <button class="option-btn" onclick="selectOption(this, 'q5c', 'no')">No</button>
+            <button class="option-btn" onclick="selectOption(this, 'q5c', 'unknown')">Unknown</button>
+          </div>
+          <div class="flag-note" id="flag-q5c">No pre-registration. Risk of p-hacking and selective reporting — hypotheses may have been defined after data collection. Treat subgroup findings as hypothesis-generating only.</div>
+        </div>
+
+        <div class="question-block">
+          <p class="question-text">Has the finding been specifically rebutted by a professional body (Royal Society, WHO, CDC)?</p>
+          <div class="options">
+            <button class="option-btn" onclick="selectOption(this, 'q5d', 'yes')">Yes — rebutted</button>
+            <button class="option-btn" onclick="selectOption(this, 'q5d', 'no')">No rebuttal found</button>
+          </div>
+          <div class="flag-note" id="flag-q5d">Professional body rebuttal is strong counter-evidence. Label as CONTESTED and cite the rebuttal explicitly.</div>
+        </div>
+
+        <div class="question-block">
+          <p class="question-text">Across everything you checked, was there ever a yardstick the source didn't control?</p>
+          <p class="question-sub">Final self-reference check. "No" overrides UNCONFIRMED: if every test, metric, or definition came from the source itself, the claim is unverifiable by construction — not merely unconfirmed. "Never found enough" stays UNCONFIRMED.</p>
+          <div class="options">
+            <button class="option-btn" onclick="selectOption(this, 'q5e', 'independent')">Yes — at least one independent standard applied</button>
+            <button class="option-btn" onclick="selectOption(this, 'q5e', 'selfref')">No — every yardstick came from the source itself</button>
+            <button class="option-btn" onclick="selectOption(this, 'q5e', 'insufficient')">Never found enough to judge either way</button>
+          </div>
+          <div class="flag-note" id="flag-q5e"></div>
+        </div>
+
+        <div class="step-nav">
+          <button class="next-btn" onclick="generateOutput()">Generate output →</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end steps-container -->
+
+  <!-- OUTPUT -->
+  <div class="output-card" id="outputCard">
+    <div class="output-label-row">
+      <span class="output-badge" id="outputBadge"></span>
+      <span id="outputCaption" style="font-family:'DM Mono',monospace;font-size:0.72rem;opacity:0.4;letter-spacing:0.08em;text-transform:uppercase;">Verification complete</span>
+    </div>
+    <div class="output-claim" id="outputClaim"></div>
+    <div class="output-section">
+      <div class="output-section-label" id="outputFlagsLabel">Flags raised during verification</div>
+      <ul class="output-flags" id="outputFlags"></ul>
+    </div>
+    <div class="output-section" id="outputNextSection">
+      <div class="output-section-label" id="outputNextLabel">What would change this label</div>
+      <ul class="output-flags" id="outputNext"></ul>
+    </div>
+    <button class="restart-btn" onclick="restart()">← Verify another claim</button>
+  </div>
+
+</div><!-- end page-wrap -->
+
+<script>
+  const answers = {};
+  const flags = [];
+  let currentStep = 0;
+
+  function startChecklist() {
+    const claim = document.getElementById('claimInput').value.trim();
+    if (!claim) {
+      document.getElementById('claimInput').focus();
+      return;
+    }
+    document.getElementById('claimBox').style.opacity = '0.5';
+    document.getElementById('claimBox').style.pointerEvents = 'none';
+    document.getElementById('progressWrap').classList.add('visible');
+    document.getElementById('stepsContainer').classList.add('visible');
+    activateStep(0);
+    updateProgress(0);
+  }
+
+  function activateStep(n) {
+    const card = document.getElementById('step' + n);
+    setTimeout(() => card.classList.add('active'), 50);
+    document.getElementById('pl' + n) && document.getElementById('pl' + n).classList.add('active');
+  }
+
+  function toggleStep(n) {
+    // Only allow toggling completed steps
+    const card = document.getElementById('step' + n);
+    if (card.classList.contains('completed')) {
+      card.classList.toggle('completed');
+    }
+  }
+
+  function selectOption(btn, questionId, value) {
+    // Deselect siblings
+    const siblings = btn.parentElement.querySelectorAll('.option-btn');
+    siblings.forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    answers[questionId] = value;
+    handleFlag(questionId, value);
+  }
+
+  function handleFlag(qid, val) {
+    const flagEl = document.getElementById('flag-' + qid);
+    if (!flagEl) return;
+
+    const showFlag = {
+      'q0a': val === 'yes',
+      'q0b': val === 'yes',
+      'q0c': val === 'yes',
+      'q1b': val === 'yes',
+      'q1c': val === 'yes' || val === 'unknown',
+      'q2d': val === 'yes',
+      'q3c': val === 'observational',
+      'q4b': val === 'yes',
+      'q5a': val === 'yes',
+      'q5b': val === 'yes',
+      'q5c': val === 'no' || val === 'unknown',
+      'q5d': val === 'yes',
+    };
+
+    // Dynamic flags
+    if (qid === 'q1a') {
+      const msgs = {
+        'stat': 'Full treatment required — trace to primary dataset.',
+        'causal': 'Full treatment — check for RCT or systematic review. Observational data cannot establish causation.',
+        'single': 'Full treatment — check replication and methodology.',
+        'theory': 'Apply Theory Paper Assessment Module. Do not apply Methodological Flaw Detection Guide.',
+        'consensus': 'Check professional body statements — do not assert from your own knowledge.',
+        'fringe': 'Full treatment — check against settled vs contested science. Extraordinary claims require extraordinary evidence.',
+      };
+      flagEl.textContent = msgs[val] || '';
+      flagEl.classList.add('visible');
+      return;
+    }
+
+    if (qid === 'q2a') {
+      if (val === 'retracted') {
+        flagEl.textContent = 'STOP. Paper is retracted. Do not proceed with this source.';
+        flagEl.classList.add('visible');
+      } else if (val === 'not-yet') {
+        flagEl.textContent = 'Check Retraction Watch before proceeding. This is mandatory — not optional.';
+        flagEl.classList.add('visible');
+      } else {
+        flagEl.classList.remove('visible');
+      }
+      return;
+    }
+
+    if (qid === 'q2b') {
+      if (val === 'no') {
+        flagEl.textContent = 'No primary paper found. Note what was searched. Do not infer from secondary reporting.';
+        flagEl.classList.add('visible');
+      } else if (val === 'preprint') {
+        flagEl.textContent = 'Only a preprint found. Apply the Preprint Handling Rule. Flag explicitly in output.';
+        flagEl.classList.add('visible');
+      } else {
+        flagEl.classList.remove('visible');
+      }
+      return;
+    }
+
+    if (qid === 'q2c') {
+      if (val === 'no') {
+        flagEl.classList.add('visible');
+      } else {
+        flagEl.classList.remove('visible');
+      }
+      return;
+    }
+
+    if (qid === 'q3a') {
+      if (val === 'no') {
+        flagEl.textContent = 'No replication found. Treat as provisional. Label: UNCONFIRMED until replicated.';
+        flagEl.classList.add('visible');
+      } else if (val === 'partial') {
+        flagEl.textContent = 'Mixed replication results. Label: CONTESTED. Describe what has and has not been confirmed.';
+        flagEl.classList.add('visible');
+      } else {
+        flagEl.classList.remove('visible');
+      }
+      return;
+    }
+
+    if (qid === 'q3b') {
+      if (val === 'contradicts') {
+        flagEl.textContent = 'Professional body contradicts this claim. Strong counter-evidence. Label: CONTESTED.';
+        flagEl.classList.add('visible');
+      } else {
+        flagEl.classList.remove('visible');
+      }
+      return;
+    }
+
+    if (qid === 'q4a') {
+      const msgs = {
+        'partial': 'Potentially Conflicted tier. Flag the conflict. Seek independent replication before treating as corroborating source.',
+        'industry': 'Conflicted tier. Do not use as sole corroboration. Independent replication required. Flag prominently.',
+        'undisclosed': 'Opaque funding — treat as Conflicted tier. Do not use as sole corroboration. Flag explicitly.',
+      };
+      if (msgs[val]) {
+        flagEl.textContent = msgs[val];
+        flagEl.classList.add('visible');
+      } else {
+        flagEl.classList.remove('visible');
+      }
+      return;
+    }
+
+    if (qid === 'q1d') {
+      if (val === 'selfref') {
+        flagEl.textContent = 'SELF-REFERENTIAL. The source controls the metric, benchmark, or definition — no independent party can verify it. Label set; remaining steps are not required.';
+        flagEl.classList.add('visible');
+      } else if (val === 'unsure') {
+        flagEl.textContent = 'Continue. The source-retrieval check at Step 3 will test whether independent corroboration actually exists.';
+        flagEl.classList.add('visible');
+      } else {
+        flagEl.classList.remove('visible');
+      }
+      return;
+    }
+
+    if (qid === 'q3d') {
+      if (val === 'loops') {
+        flagEl.textContent = 'SELF-REFERENTIAL. Every source traces back to the claimant — no independent yardstick exists. This is not the same as UNCONFIRMED.';
+        flagEl.classList.add('visible');
+      } else if (val === 'nothing') {
+        flagEl.textContent = 'UNCONFIRMED — an independent check could exist but none was found. State what was searched and what would meet the threshold. Do not treat as self-referential.';
+        flagEl.classList.add('visible');
+      } else {
+        flagEl.classList.remove('visible');
+      }
+      return;
+    }
+
+    if (qid === 'q5e') {
+      if (val === 'selfref') {
+        flagEl.textContent = 'SELF-REFERENTIAL. Every yardstick came from the source itself — unverifiable by construction. This overrides an UNCONFIRMED result.';
+        flagEl.classList.add('visible');
+      } else if (val === 'insufficient') {
+        flagEl.textContent = 'Stays UNCONFIRMED — not enough was found to judge. This is a gap in evidence, not structural self-reference.';
+        flagEl.classList.add('visible');
+      } else {
+        flagEl.classList.remove('visible');
+      }
+      return;
+    }
+
+    if (showFlag[qid] !== undefined) {
+      if (showFlag[qid]) {
+        flagEl.classList.add('visible');
+      } else {
+        flagEl.classList.remove('visible');
+      }
+    }
+  }
+
+  function completeStep(n) {
+    const card = document.getElementById('step' + n);
+    card.classList.add('completed');
+
+    const statusEl = document.getElementById('status' + n);
+    const hasFlagged = checkStepFlags(n);
+    statusEl.textContent = hasFlagged ? 'Flagged' : 'Done';
+    statusEl.classList.add(hasFlagged ? 'flagged' : 'done');
+
+    const next = n + 1;
+    if (next <= 5) {
+      activateStep(next);
+      updateProgress(next);
+      setTimeout(() => {
+        document.getElementById('step' + next).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+    currentStep = next;
+  }
+
+  function checkStepFlags(n) {
+    const stepQuestions = {
+      0: ['q0a', 'q0b', 'q0c'],
+      1: ['q1b', 'q1c', 'q1d'],
+      2: ['q2a', 'q2b', 'q2c', 'q2d'],
+      3: ['q3a', 'q3b', 'q3c', 'q3d'],
+      4: ['q4a', 'q4b'],
+      5: ['q5a', 'q5b', 'q5c', 'q5d', 'q5e'],
+    };
+    return (stepQuestions[n] || []).some(q => {
+      const el = document.getElementById('flag-' + q);
+      return el && el.classList.contains('visible');
+    });
+  }
+
+  function updateProgress(step) {
+    const pct = (step / 6) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+  }
+
+  function generateOutput() {
+    completeStep(5);
+    updateProgress(6);
+
+    const claim = document.getElementById('claimInput').value.trim();
+    const flagsList = collectFlags();
+    const label = determineLabel();
+
+    document.getElementById('outputClaim').textContent = '"' + claim + '"';
+    document.getElementById('outputBadge').textContent = label;
+    document.getElementById('outputBadge').className = 'output-badge badge-' + label.toLowerCase().replace('-', '-').replace('self-referential', 'self-ref');
+    document.getElementById('outputCaption').textContent = 'Verification complete';
+    document.getElementById('outputFlagsLabel').textContent = 'Flags raised during verification';
+    document.getElementById('outputNextLabel').textContent = 'What would change this label';
+
+    const flagsEl = document.getElementById('outputFlags');
+    flagsEl.innerHTML = '';
+    if (flagsList.length === 0) {
+      flagsEl.innerHTML = '<li class="flag-ok">No critical flags raised.</li>';
+    } else {
+      flagsList.forEach(f => {
+        const li = document.createElement('li');
+        li.className = 'flag-warn';
+        li.textContent = f;
+        flagsEl.appendChild(li);
+      });
+    }
+
+    const nextEl = document.getElementById('outputNext');
+    nextEl.innerHTML = '';
+    const nextSteps = determineNextSteps(label);
+    nextSteps.forEach(s => {
+      const li = document.createElement('li');
+      li.textContent = s;
+      nextEl.appendChild(li);
+    });
+
+    document.getElementById('outputCard').classList.add('visible');
+    setTimeout(() => {
+      document.getElementById('outputCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }
+
+  function collectFlags() {
+    const flagMessages = [];
+    const flagIds = ['q0a','q0b','q0c','q1b','q1c','q1d','q2a','q2b','q2c','q2d','q3a','q3b','q3c','q3d','q4a','q4b','q5a','q5b','q5c','q5d','q5e'];
+    flagIds.forEach(id => {
+      const el = document.getElementById('flag-' + id);
+      if (el && el.classList.contains('visible') && el.textContent.trim()) {
+        flagMessages.push(el.textContent.trim());
+      }
+    });
+    return [...new Set(flagMessages)];
+  }
+
+  function determineLabel() {
+    // CONTESTED triggers — strongest disqualifiers, evaluated first.
+    if (answers['q2a'] === 'retracted') return 'CONTESTED';
+    if (answers['q3b'] === 'contradicts') return 'CONTESTED';
+    if (answers['q3c'] === 'observational') return 'CONTESTED';
+    if (answers['q3a'] === 'partial') return 'CONTESTED';
+    if (answers['q5d'] === 'yes') return 'CONTESTED';
+
+    // SELF-REFERENTIAL — structural unverifiability. Beats UNCONFIRMED but not CONTESTED.
+    // Triage caught it on its face, or source retrieval found every trail looping back to the claimant.
+    if (answers['q1d'] === 'selfref') return 'SELF-REFERENTIAL';
+    if (answers['q3d'] === 'loops') return 'SELF-REFERENTIAL';
+    // End-of-run override: every yardstick came from the source itself.
+    if (answers['q5e'] === 'selfref') return 'SELF-REFERENTIAL';
+
+    // UNCONFIRMED triggers
+    if (answers['q2b'] === 'no') return 'UNCONFIRMED';
+    if (answers['q3a'] === 'no') return 'UNCONFIRMED';
+    if (answers['q3d'] === 'nothing') return 'UNCONFIRMED';
+    if (answers['q5e'] === 'insufficient') return 'UNCONFIRMED';
+    if (answers['q1b'] === 'yes') return 'UNCONFIRMED';
+
+    // Warning flags that don't alone change the label
+    const hasConflict = ['industry','undisclosed'].includes(answers['q4a']);
+    const hasMethodFlaw = answers['q5a'] === 'yes' || answers['q5b'] === 'yes';
+
+    if (hasConflict && hasMethodFlaw) return 'CONTESTED';
+    if (hasConflict || hasMethodFlaw) return 'UNCONFIRMED';
+
+    // VERIFIED requires affirmative confirming evidence — not merely the absence of flags.
+    const retractionClear = answers['q2a'] === 'clear';
+    const sourceFound = answers['q2b'] === 'yes';
+    const replicated = answers['q3a'] === 'yes';
+    const strongEvidence = answers['q3c'] === 'rct' || answers['q3b'] === 'supports';
+    const independentCorroboration = answers['q3d'] === 'independent';
+    if (retractionClear && sourceFound && replicated && strongEvidence && independentCorroboration) return 'VERIFIED';
+
+    // No disqualifying problems, but confirming evidence not established.
+    return 'UNCONFIRMED';
+  }
+
+  function determineNextSteps(label) {
+    if (label === 'VERIFIED') {
+      return ['Continue monitoring for new replication studies.', 'Note any funding conflicts in your output even when verified.'];
+    }
+    if (label === 'CONTESTED') {
+      return ['Explain the dispute — what sources say, where they differ, and the methodological basis.', 'Do not report as settled. Present both sides with their evidential basis.'];
+    }
+    if (label === 'SELF-REFERENTIAL') {
+      return ['State that the claimant controls the definition, measurement, or threshold.', 'No independent yardstick exists — this cannot be upgraded by more searching, only by an independent party running the evaluation.', 'For benchmark or vendor claims, seek an independent evaluation (e.g. HELM, AV-TEST, academic replication) before treating as corroborated.'];
+    }
+    if (label === 'UNCONFIRMED') {
+      return ['State what was searched and what was found.', 'State what would satisfy the corroboration threshold.', 'Independent replication or a systematic review would be required to upgrade this label.'];
+    }
+    return [];
+  }
+
+  function restart() {
+    location.reload();
+  }
+
+  function updateStickyBar() {
+    const claim = document.getElementById('simpleClaim').value.trim();
+    const bar = document.getElementById('stickyClaimBar');
+    const text = document.getElementById('stickyClaimText');
+    if (claim.length > 0) {
+      bar.style.display = 'block';
+      text.textContent = claim.length > 80 ? claim.substring(0, 80) + '…' : claim;
+    } else {
+      bar.style.display = 'none';
+    }
+  }
+
+  // --- SIMPLE MODE ---
+  let currentMode = 'simple';
+  let currentSimpleStep = 0;
+  const simpleAnswers = {};
+
+  function setMode(mode) {
+    currentMode = mode;
+    const simpleBtn = document.getElementById('modeSimpleBtn');
+    const advancedBtn = document.getElementById('modeAdvancedBtn');
+    const simpleMode = document.getElementById('simpleMode');
+    const claimBox = document.getElementById('claimBox');
+    const pageLabel = document.getElementById('pageLabel');
+    const pageTitle = document.querySelector('.page-title');
+    const pageSubtitle = document.getElementById('pageSubtitle');
+
+    if (mode === 'simple') {
+      simpleBtn.classList.add('active');
+      advancedBtn.classList.remove('active');
+      simpleMode.style.display = 'block';
+      claimBox.style.display = 'none';
+      document.getElementById('progressWrap').classList.remove('visible');
+      document.getElementById('stepsContainer').classList.remove('visible');
+      document.getElementById('outputCard').classList.remove('visible');
+      pageLabel.textContent = 'Verification Checklist — Guided';
+      pageTitle.textContent = 'Is this claim trustworthy?';
+      pageSubtitle.textContent = 'Answer each question in plain English. We\'ll flag any problems and tell you what the evidence shows.';
+      // Scroll to top so mode change is obvious on mobile
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      advancedBtn.classList.add('active');
+      simpleBtn.classList.remove('active');
+      simpleMode.style.display = 'none';
+      claimBox.style.display = 'block';
+      pageLabel.textContent = 'Verification Checklist — Full checklist';
+      pageTitle.textContent = 'Verify a scientific claim';
+      pageSubtitle.textContent = 'Work through each step. The checklist flags issues as you go and outputs a label: VERIFIED, CONTESTED, UNCONFIRMED, or SELF-REFERENTIAL.';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function selectSimple(btn, questionId, value) {
+    const siblings = btn.parentElement.querySelectorAll('.yn-btn');
+    siblings.forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    simpleAnswers[questionId] = value;
+    handleSimpleFlag(questionId, value);
+  }
+
+  function selectCard(btn, questionId, value) {
+    const siblings = btn.parentElement.querySelectorAll('.card-option');
+    siblings.forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    simpleAnswers[questionId] = value;
+    ['causes','risk','discover','linked','study','safe','other','theory'].forEach(t => {
+      const el = document.getElementById('sflag-s1type-' + t);
+      if (el) el.classList.remove('visible');
+    });
+    const flagEl = document.getElementById('sflag-s1type-' + value);
+    if (flagEl) flagEl.classList.add('visible');
+  }
+
+  // Generalized transition: advance from one step element to another by id,
+  // binding the outgoing step's header to retreat back to it once tapped.
+  function simpleAdvanceTo(fromId, toId, retreatFn) {
+    const currentEl = document.getElementById(fromId);
+    if (currentEl) {
+      currentEl.classList.remove('active-simple');
+      // Mark as completed so it shows as faded with a tap-to-reopen header
+      currentEl.dataset.completed = 'true';
+      const head = currentEl.querySelector('.step-head');
+      if (head && !head.dataset.backBound) {
+        head.dataset.backBound = 'true';
+        head.style.cursor = 'pointer';
+        head.title = 'Tap to go back';
+        head.addEventListener('click', retreatFn);
+      }
+    }
+    const nextEl = document.getElementById(toId);
+    if (nextEl) {
+      nextEl.classList.add('active-simple');
+      nextEl.dataset.completed = '';
+      setTimeout(() => {
+        nextEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+  }
+
+  function simpleRetreatTo(fromId, toId) {
+    const currentEl = document.getElementById(fromId);
+    if (currentEl) {
+      currentEl.classList.remove('active-simple');
+    }
+    const prevEl = document.getElementById(toId);
+    if (prevEl) {
+      prevEl.classList.add('active-simple');
+      prevEl.dataset.completed = '';
+      setTimeout(() => {
+        prevEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+  }
+
+  function simpleNextStep(current) {
+    const fromId = 'simpleStep' + current;
+    const isTheory = simpleAnswers['s1type'] === 'theory';
+
+    // Step 1 -> Step 2: theory papers get a dedicated Step 2
+    if (current === 1 && isTheory) {
+      currentSimpleStep = 'theory2';
+      simpleAdvanceTo(fromId, 'simpleStep2Theory', () => simpleGoBackFromTheory2());
+      return;
+    }
+
+    // Step 3 -> Step 4: theory papers skip Step 4 (causal/risk language doesn't
+    // apply to theory papers) and go straight to the verdict
+    if (current === 3 && isTheory) {
+      currentSimpleStep = 'output';
+      simpleAdvanceTo(fromId, '__noop__', () => simpleGoBack(3));
+      generateSimpleOutput();
+      return;
+    }
+
+    const next = current + 1;
+    currentSimpleStep = next;
+    simpleAdvanceTo(fromId, 'simpleStep' + next, () => simpleGoBack(next));
+  }
+
+  function simpleGoBack(current) {
+    const fromId = 'simpleStep' + current;
+    const isTheory = simpleAnswers['s1type'] === 'theory';
+
+    // Step 3 back: theory papers came from the theory Step 2, not standard Step 2
+    if (current === 3 && isTheory) {
+      currentSimpleStep = 'theory2';
+      simpleRetreatTo(fromId, 'simpleStep2Theory');
+      return;
+    }
+
+    const prev = current - 1;
+    currentSimpleStep = prev;
+    simpleRetreatTo(fromId, 'simpleStep' + prev);
+  }
+
+  // Theory branch: Step 2 (theory) -> Step 3 (funding, shared with standard path)
+  function simpleNextStepTheory2() {
+    currentSimpleStep = 3;
+    simpleAdvanceTo('simpleStep2Theory', 'simpleStep3', () => simpleGoBack(3));
+  }
+
+  // Theory branch: Step 2 (theory) -> back to Step 1
+  function simpleGoBackFromTheory2() {
+    currentSimpleStep = 1;
+    simpleRetreatTo('simpleStep2Theory', 'simpleStep1');
+  }
+
+  function handleSimpleFlag(qid, val) {
+    if (qid === 's0start') {
+      ['news','stat'].forEach(v => {
+        const el = document.getElementById('sflag-s0start-' + v);
+        if (el) el.classList.remove('visible');
+      });
+      const el = document.getElementById('sflag-s0start-' + val);
+      if (el) el.classList.add('visible');
+    }
+    if (qid === 's0multi') {
+      const el = document.getElementById('sflag-s0multi');
+      if (el) el.classList.toggle('visible', val === 'yes' || val === 'unsure');
+    }
+    if (qid === 's0num') {
+      const el = document.getElementById('snote-s0num');
+      if (el) el.classList.toggle('visible', val === 'yes');
+    }
+    if (qid === 's0causal') {
+      const el = document.getElementById('sflag-s0causal');
+      if (el) el.classList.toggle('visible', val === 'yes');
+    }
+    if (qid === 's2cite') {
+      ['linked','named','none'].forEach(v => {
+        const el = document.getElementById('sflag-s2cite-' + v);
+        if (el) el.classList.remove('visible');
+      });
+      const el = document.getElementById('sflag-s2cite-' + val);
+      if (el) el.classList.add('visible');
+    }
+    if (qid === 's2retract') {
+      ['retracted','notyet'].forEach(v => {
+        const el = document.getElementById('sflag-s2retract-' + v);
+        if (el) el.classList.remove('visible');
+      });
+      const el = document.getElementById('sflag-s2retract-' + val);
+      if (el) el.classList.add('visible');
+    }
+    if (qid === 's2journal') {
+      ['no','nothing'].forEach(v => {
+        const el = document.getElementById('sflag-s2journal-' + v);
+        if (el) el.classList.remove('visible');
+      });
+      const el = document.getElementById('sflag-s2journal-' + val);
+      if (el) el.classList.add('visible');
+    }
+    if (qid === 's2replicate') {
+      ['no','mixed'].forEach(v => {
+        const el = document.getElementById('sflag-s2replicate-' + v);
+        if (el) el.classList.remove('visible');
+      });
+      const el = document.getElementById('sflag-s2replicate-' + val);
+      if (el) el.classList.add('visible');
+    }
+    if (qid === 's3fund') {
+      ['industry','mixed','unknown'].forEach(v => {
+        const el = document.getElementById('sflag-s3fund-' + v);
+        if (el) el.classList.remove('visible');
+      });
+      const el = document.getElementById('sflag-s3fund-' + val);
+      if (el) el.classList.add('visible');
+    }
+    if (qid === 's4causal') {
+      const el = document.getElementById('sflag-s4causal-causeobs');
+      if (el) el.classList.toggle('visible', val === 'causeobs');
+    }
+    if (qid === 's4risk') {
+      const el = document.getElementById('sflag-s4risk-notfound');
+      if (el) el.classList.toggle('visible', val === 'notfound');
+    }
+    if (qid === 's2trretract') {
+      ['retracted','notyet'].forEach(v => {
+        const el = document.getElementById('sflag-s2trretract-' + v);
+        if (el) el.classList.remove('visible');
+      });
+      const el = document.getElementById('sflag-s2trretract-' + val);
+      if (el) el.classList.add('visible');
+    }
+    if (qid === 's2trassume') {
+      ['buried','unsure'].forEach(v => {
+        const el = document.getElementById('sflag-s2trassume-' + v);
+        if (el) el.classList.remove('visible');
+      });
+      const el = document.getElementById('sflag-s2trassume-' + val);
+      if (el) el.classList.add('visible');
+    }
+    if (qid === 's2trpredict') {
+      ['confirmed','untested','mixed','none'].forEach(v => {
+        const el = document.getElementById('sflag-s2trpredict-' + v);
+        if (el) el.classList.remove('visible');
+      });
+      const el = document.getElementById('sflag-s2trpredict-' + val);
+      if (el) el.classList.add('visible');
+    }
+    if (qid === 's2trcurrent') {
+      ['superseded','unsure'].forEach(v => {
+        const el = document.getElementById('sflag-s2trcurrent-' + v);
+        if (el) el.classList.remove('visible');
+      });
+      const el = document.getElementById('sflag-s2trcurrent-' + val);
+      if (el) el.classList.add('visible');
+    }
+  }
+
+  function generateSimpleOutput() {
+    if (simpleAnswers['s1type'] === 'theory') {
+      generateSimpleOutputTheory();
+      return;
+    }
+    const claim = document.getElementById('simpleClaim').value.trim() || 'Claim not entered';
+    const flags = [];
+    let serious = false;
+    let disqualified = false;
+
+    // Collect what the screening surfaced
+    if (simpleAnswers['s2cite'] === 'none') {
+      flags.push('The article gave no link or name for the original study — source not yet identified.');
+    }
+    if (simpleAnswers['s2retract'] === 'retracted') {
+      flags.push('Study has been retracted — it cannot be used as evidence, regardless of anything else.');
+      disqualified = true;
+    }
+    if (simpleAnswers['s2retract'] === 'notyet') {
+      flags.push('Retraction not checked — this is the mandatory first step. Check Retraction Watch before relying on the claim.');
+    }
+    if (simpleAnswers['s2journal'] === 'no') {
+      flags.push('Source is not a peer-reviewed journal — treat as a secondary source and find the original study.');
+    }
+    if (simpleAnswers['s2replicate'] === 'no') {
+      flags.push('Single study only — the finding has not been independently replicated.');
+    }
+    if (simpleAnswers['s2replicate'] === 'mixed') {
+      flags.push('Mixed replication results — other studies reach different conclusions.');
+      serious = true;
+    }
+    if (simpleAnswers['s3fund'] === 'industry') {
+      flags.push('Industry funded — needs independent confirmation before being treated as settled.');
+    }
+    if (simpleAnswers['s3fund'] === 'unknown') {
+      flags.push('Funding undisclosed — treat as potentially conflicted.');
+    }
+    if (simpleAnswers['s4causal'] === 'causeobs') {
+      flags.push('Claims cause and effect from observation alone — observation cannot prove causation.');
+      serious = true;
+    }
+    if (simpleAnswers['s4risk'] === 'notfound') {
+      flags.push('Reports a percentage without the real numbers behind it — relative risk can badly mislead.');
+    }
+    if (simpleAnswers['s0multi'] === 'yes') {
+      flags.push('Contains more than one assertion — each part needs checking separately.');
+    }
+    if (simpleAnswers['s1type'] === 'study') {
+      flags.push('"New study shows" — a single study is rarely enough on its own.');
+    }
+
+    // Screening result — NOT one of the four formal verdicts.
+    // Simple mode never retrieves a source, so it cannot confirm a claim as VERIFIED.
+    let badge, badgeClass, headline, caveat = '';
+    if (disqualified) {
+      badge = 'DISQUALIFIED';
+      badgeClass = 'badge-screen-stop';
+      headline = 'This claim rests on a retracted study. Do not use it.';
+    } else if (serious) {
+      badge = 'SERIOUS CONCERNS';
+      badgeClass = 'badge-screen-serious';
+      headline = 'The screening found problems that go to the heart of the claim. Do not treat it as settled.';
+    } else if (flags.length > 0) {
+      badge = 'CHECK FURTHER';
+      badgeClass = 'badge-screen-concern';
+      headline = 'The screening raised things worth checking before you rely on this claim.';
+    } else {
+      badge = 'NO RED FLAGS';
+      badgeClass = 'badge-screen-clear';
+      headline = 'The basic checks did not surface a problem.';
+      caveat = 'This is NOT a "verified" rating. It means nothing obvious is wrong — not that the claim has been confirmed true. To actually verify it, find the original study, check who funded it, and confirm other research agrees.';
+    }
+
+    document.getElementById('outputClaim').textContent = '"' + claim + '"';
+    document.getElementById('outputBadge').textContent = badge;
+    document.getElementById('outputBadge').className = 'output-badge ' + badgeClass;
+    document.getElementById('outputCaption').textContent = 'Screening complete — not a verification';
+    document.getElementById('outputFlagsLabel').textContent = 'What the screening found';
+    document.getElementById('outputNextLabel').textContent = 'What to do next';
+
+    const flagsEl = document.getElementById('outputFlags');
+    flagsEl.innerHTML = '';
+    const headLi = document.createElement('li');
+    headLi.className = (disqualified || serious) ? 'flag-warn' : 'flag-ok';
+    headLi.textContent = headline;
+    flagsEl.appendChild(headLi);
+    if (caveat) {
+      const cavLi = document.createElement('li');
+      cavLi.className = 'flag-warn';
+      cavLi.textContent = caveat;
+      flagsEl.appendChild(cavLi);
+    }
+    flags.forEach(f => {
+      const li = document.createElement('li');
+      li.className = 'flag-warn';
+      li.textContent = f;
+      flagsEl.appendChild(li);
+    });
+
+    const nextSteps = {
+      'DISQUALIFIED': ['Do not cite this study. If it was already shared, flag that it has been retracted.', 'Look for whether any non-retracted research supports the same claim.'],
+      'SERIOUS CONCERNS': ['Do not present this as settled — explain what the disagreement or limitation is.', 'Look for a systematic review (a study of studies) that weighs up all the evidence.'],
+      'CHECK FURTHER': ['Trace the original study and check who funded it.', 'Look for other studies on the same topic, and for a systematic review.'],
+      'NO RED FLAGS': ['Find and read the original source — the screening did not retrieve it for you.', 'Check who funded it and whether other research agrees.', 'Only call it verified once you have confirmed the source and corroboration yourself.'],
+    };
+
+    const nextEl = document.getElementById('outputNext');
+    nextEl.innerHTML = '';
+    (nextSteps[badge] || []).forEach(s => {
+      const li = document.createElement('li');
+      li.textContent = s;
+      nextEl.appendChild(li);
+    });
+
+    document.getElementById('outputCard').classList.add('visible');
+    setTimeout(() => {
+      document.getElementById('outputCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }
+
+  function generateSimpleOutputTheory() {
+    const claim = document.getElementById('simpleClaim').value.trim() || 'Claim not entered';
+    const flags = [];
+    let serious = false;
+    let disqualified = false;
+    let predictionsConfirmed = false;
+
+    if (simpleAnswers['s2cite'] === 'none') {
+      flags.push('The article gave no link or name for the original paper — source not yet identified.');
+    }
+    if (simpleAnswers['s2trretract'] === 'retracted') {
+      flags.push('This paper has been retracted or withdrawn — it cannot be used as evidence, regardless of how sound the theory seems.');
+      disqualified = true;
+    }
+    if (simpleAnswers['s2trretract'] === 'notyet') {
+      flags.push('Retraction not checked — check Retraction Watch before relying on this paper.');
+    }
+    if (simpleAnswers['s2trassume'] === 'buried' || simpleAnswers['s2trassume'] === 'unsure') {
+      flags.push('The assumptions underlying this theory are not clearly stated — that makes the argument harder to check or challenge.');
+    }
+    if (simpleAnswers['s2trpredict'] === 'mixed') {
+      flags.push("Tests of this theory's predictions have given mixed or negative results — this is a live dispute, not a settled finding.");
+      serious = true;
+    }
+    if (simpleAnswers['s2trpredict'] === 'untested') {
+      flags.push('This theory makes testable predictions, but they have not been tested yet — it remains an untested idea.');
+    }
+    if (simpleAnswers['s2trpredict'] === 'none') {
+      flags.push('This theory makes no new testable predictions — it only explains existing data, which is a weaker position.');
+    }
+    if (simpleAnswers['s2trpredict'] === 'confirmed') {
+      predictionsConfirmed = true;
+    }
+    if (simpleAnswers['s2trcurrent'] === 'superseded') {
+      flags.push('Newer work appears to have replaced or revised this theory — citing it as current evidence would be misleading.');
+      serious = true;
+    }
+    if (simpleAnswers['s2trcurrent'] === 'unsure') {
+      flags.push("Whether this theory is still considered current hasn't been checked — search Semantic Scholar for recent citation context.");
+    }
+    if (simpleAnswers['s3fund'] === 'industry') {
+      flags.push('Industry funded — needs independent confirmation before being treated as settled.');
+    }
+    if (simpleAnswers['s3fund'] === 'mixed') {
+      flags.push('Mixed public/industry funding — note the industry funder and look for independent assessment.');
+    }
+    if (simpleAnswers['s3fund'] === 'unknown') {
+      flags.push('Funding undisclosed — treat as potentially conflicted.');
+    }
+
+    let badge, badgeClass, headline, caveat = '';
+    if (disqualified) {
+      badge = 'DISQUALIFIED';
+      badgeClass = 'badge-screen-stop';
+      headline = 'This paper has been withdrawn. Do not use it as evidence.';
+    } else if (simpleAnswers['s2trcurrent'] === 'superseded') {
+      badge = 'SUPERSEDED';
+      badgeClass = 'badge-screen-stop';
+      headline = 'Newer work appears to have replaced this theory. Do not cite it as current evidence without naming the superseding work.';
+    } else if (simpleAnswers['s2trpredict'] === 'mixed') {
+      badge = 'MIXED EVIDENCE';
+      badgeClass = 'badge-screen-serious';
+      headline = 'Tests of this theory have given mixed or negative results. This is a live dispute — present what each side found, not a single verdict.';
+    } else if (predictionsConfirmed && flags.length === 0) {
+      badge = 'PREDICTIONS CONFIRMED';
+      badgeClass = 'badge-screen-clear';
+      headline = "This theory has made testable predictions that independent researchers have since confirmed.";
+      caveat = "This is NOT the same as VERIFIED. A theory is never confirmed on the strength of its own paper — cite the independent studies that confirmed the prediction, and check those studies' funding and retraction status too.";
+    } else {
+      badge = 'UNTESTED THEORY';
+      badgeClass = 'badge-screen-concern';
+      headline = 'This is a theoretical claim with open questions about its assumptions, predictions, or status. Treat it as an idea, not a finding.';
+      if (predictionsConfirmed) {
+        caveat = "Its predictions have reportedly been confirmed by independent work — but the issues below still need checking before treating this as settled.";
+      }
+    }
+
+    document.getElementById('outputClaim').textContent = '"' + claim + '"';
+    document.getElementById('outputBadge').textContent = badge;
+    document.getElementById('outputBadge').className = 'output-badge ' + badgeClass;
+    document.getElementById('outputCaption').textContent = 'Theory paper screening — not a verification';
+    document.getElementById('outputFlagsLabel').textContent = 'What the screening found';
+    document.getElementById('outputNextLabel').textContent = 'What to do next';
+
+    const flagsEl = document.getElementById('outputFlags');
+    flagsEl.innerHTML = '';
+    const headLi = document.createElement('li');
+    headLi.className = (disqualified || serious || badge === 'SUPERSEDED') ? 'flag-warn' : 'flag-ok';
+    headLi.textContent = headline;
+    flagsEl.appendChild(headLi);
+    if (caveat) {
+      const cavLi = document.createElement('li');
+      cavLi.className = 'flag-warn';
+      cavLi.textContent = caveat;
+      flagsEl.appendChild(cavLi);
+    }
+    flags.forEach(f => {
+      const li = document.createElement('li');
+      li.className = 'flag-warn';
+      li.textContent = f;
+      flagsEl.appendChild(li);
+    });
+
+    const theoryNextSteps = {
+      'DISQUALIFIED': ['Do not cite this paper. If it was already shared, flag that it has been withdrawn.', 'Look for whether a non-retracted paper makes the same case.'],
+      'SUPERSEDED': ['Find and cite the newer work that has replaced this theory.', 'If you still want to reference this paper, describe it as historical context, not current evidence.'],
+      'MIXED EVIDENCE': ["Find the studies that tested this theory's predictions and describe what they found on both sides.", 'Do not present this theory as settled in either direction.'],
+      'PREDICTIONS CONFIRMED': ['Find and cite the independent studies that confirmed the predictions — reference those, not just the original theory paper.', 'Check the funding and retraction status of those confirming studies too.'],
+      'UNTESTED THEORY': ['Note clearly that this is a theoretical claim without independent empirical confirmation.', "If the assumptions weren't clearly stated, say so — it limits how strongly the claim can be presented.", 'Label as UNCONFIRMED unless and until independent tests of its predictions exist.'],
+    };
+
+    const nextElTheory = document.getElementById('outputNext');
+    nextElTheory.innerHTML = '';
+    (theoryNextSteps[badge] || []).forEach(s => {
+      const li = document.createElement('li');
+      li.textContent = s;
+      nextElTheory.appendChild(li);
+    });
+
+    document.getElementById('outputCard').classList.add('visible');
+    setTimeout(() => {
+      document.getElementById('outputCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }
+</script>
+</body>
+</html>

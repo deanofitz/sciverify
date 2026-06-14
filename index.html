@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SciVerify — Is this claim trustworthy?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=Figtree:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0f0e;
+    --paper: #f5f2eb;
+    --paper-dark: #ede9df;
+    --accent: #c8401a;
+    --accent-light: #e8835f;
+    --verified: #2d6a4f;
+    --contested: #e9730c;
+    --unconfirmed: #7b5ea7;
+    --self-ref: #1a5276;
+    --rule: #c8b89a;
+    --muted: #7a7060;
+    --step-bg: #f0ece3;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Figtree', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .nav-logo {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.4rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+  }
+
+  .nav-back {
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: color 0.2s;
+  }
+
+  .nav-back:hover { color: var(--ink); }
+
+  /* LAYOUT */
+  .page-wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 9rem 2rem 6rem;
+  }
+
+  /* HERO */
+  .hero {
+    margin-bottom: 4rem;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .page-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  .hero-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 3.4rem;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.4rem;
+  }
+
+  .hero-title em { font-style: italic; color: var(--accent); }
+
+  .hero-subtitle {
+    font-size: 1.05rem;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 580px;
+    margin-bottom: 2rem;
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--accent);
+    color: white;
+    text-decoration: none;
+    padding: 1rem 2rem;
+    font-family: 'Figtree', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    border-radius: 2px;
+    transition: background 0.2s;
+  }
+
+  .hero-cta:hover { background: #a83415; }
+
+  .hero-note {
+    margin-top: 1rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.02em;
+  }
+
+  /* SECTION HEADINGS */
+  .section {
+    margin-bottom: 3.5rem;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.8rem;
+  }
+
+  .section-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.8rem;
+    line-height: 1.2;
+    margin-bottom: 0.8rem;
+  }
+
+  .section-intro {
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.65;
+    max-width: 580px;
+    margin-bottom: 1.8rem;
+  }
+
+  /* MODE CARDS */
+  .mode-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+  }
+
+  .mode-card {
+    background: var(--step-bg);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1.6rem;
+  }
+
+  .mode-card-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.25rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .mode-card-desc {
+    font-size: 0.88rem;
+    color: var(--ink);
+    line-height: 1.6;
+    margin-bottom: 1.2rem;
+  }
+
+  .mode-card-link {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .mode-card-link:hover { opacity: 0.7; }
+
+  /* LABEL CHIPS */
+  .label-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  .label-card {
+    background: var(--step-bg);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--rule);
+    border-radius: 0 4px 4px 0;
+    padding: 1.1rem 1.3rem;
+  }
+
+  .label-card.verified { border-left-color: var(--verified); }
+  .label-card.contested { border-left-color: var(--contested); }
+  .label-card.unconfirmed { border-left-color: var(--unconfirmed); }
+  .label-card.selfref { border-left-color: var(--self-ref); }
+
+  .label-chip {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+    display: block;
+  }
+
+  .label-card.verified .label-chip { color: var(--verified); }
+  .label-card.contested .label-chip { color: var(--contested); }
+  .label-card.unconfirmed .label-chip { color: var(--unconfirmed); }
+  .label-card.selfref .label-chip { color: var(--self-ref); }
+
+  .label-desc {
+    font-size: 0.85rem;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+
+  /* FAQ TEASER */
+  .faq-teaser {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    background: var(--step-bg);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1.6rem 2rem;
+  }
+
+  .faq-teaser-text {
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+
+  .faq-teaser-text strong {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.15rem;
+    display: block;
+    margin-bottom: 0.3rem;
+    font-weight: normal;
+  }
+
+  .faq-teaser-link {
+    flex-shrink: 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    text-decoration: none;
+    border: 1px solid var(--accent);
+    padding: 0.6rem 1.1rem;
+    border-radius: 2px;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .faq-teaser-link:hover {
+    background: var(--accent);
+    color: white;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--rule);
+    padding-top: 1.5rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    nav { padding: 1rem 1.2rem; }
+    .nav-links { gap: 1rem; }
+    .nav-back span.nav-back-text { display: none; }
+    .page-wrap { padding: 6.5rem 1.2rem 4rem; }
+    .hero-title { font-size: 2.3rem; }
+    .mode-cards { grid-template-columns: 1fr; }
+    .label-grid { grid-template-columns: 1fr; }
+    .faq-teaser { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Sci<span>Verify</span></a>
+  <div class="nav-links">
+    <a href="checklist.html" class="nav-back">↗ <span class="nav-back-text">Checklist</span></a>
+    <a href="faq.html" class="nav-back">↗ <span class="nav-back-text">Tips &amp; Tricks</span></a>
+  </div>
+</nav>
+
+<div class="page-wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="page-label">SciVerify</div>
+    <h1 class="hero-title">Is this claim<br><em>trustworthy?</em></h1>
+    <p class="hero-subtitle">A free tool for checking whether a scientific claim, headline, or paper holds up — built for researchers, PhD students, journalists, and anyone else who wants a clearer answer than "trust me".</p>
+    <a href="checklist.html" class="hero-cta">Start verifying →</a>
+    <div class="hero-note">No sign-up. Nothing is stored.</div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="section">
+    <div class="section-label">How it works</div>
+    <h2 class="section-title">Two ways through the same checklist</h2>
+    <p class="section-intro">Both modes work through the same underlying verification steps — retraction status, source quality, replication, funding, and methodology. Pick the one that fits how much background you bring.</p>
+    <div class="mode-cards">
+      <div class="mode-card">
+        <div class="mode-card-title">Guided</div>
+        <div class="mode-card-desc">Plain-English questions, with links and instructions for each search. No science background needed — explanations of what each check is and why it matters are built in throughout.</div>
+        <a href="checklist.html" class="mode-card-link">Start in Guided mode →</a>
+      </div>
+      <div class="mode-card">
+        <div class="mode-card-title">Full checklist</div>
+        <div class="mode-card-desc">The complete Science Verification Checklist — source retrieval priority, corroboration thresholds, funding conflict checks, and the formal output labels. For people already familiar with the terms.</div>
+        <a href="checklist.html?mode=advanced" class="mode-card-link">Start in Full checklist mode →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHAT YOU GET -->
+  <div class="section">
+    <div class="section-label">What you get</div>
+    <h2 class="section-title">A label, and the reasoning behind it</h2>
+    <p class="section-intro">Every check ends with one of four labels — held to precisely, not softened. Each comes with what was found, what's still missing, and what it would take to change the label.</p>
+    <div class="label-grid">
+      <div class="label-card verified">
+        <span class="label-chip">Verified</span>
+        <div class="label-desc">Independent sources and replication support the claim. Funding conflicts, if any, are disclosed alongside it.</div>
+      </div>
+      <div class="label-card contested">
+        <span class="label-chip">Contested</span>
+        <div class="label-desc">Credible sources disagree, or the evidence is mixed. Both sides are described — this is not the same as "false".</div>
+      </div>
+      <div class="label-card unconfirmed">
+        <span class="label-chip">Unconfirmed</span>
+        <div class="label-desc">Not enough independent evidence yet, one way or the other. States what was searched and what's missing.</div>
+      </div>
+      <div class="label-card selfref">
+        <span class="label-chip">Self-referential</span>
+        <div class="label-desc">The claim can only be checked against the source's own definition, benchmark, or metric — no outside party can verify it.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ TEASER -->
+  <div class="section">
+    <div class="faq-teaser">
+      <div class="faq-teaser-text">
+        <strong>New to checking science claims?</strong>
+        Glossary of terms, search tricks, and how to read a paper without getting lost.
+      </div>
+      <a href="faq.html" class="faq-teaser-link">Tips &amp; Tricks →</a>
+    </div>
+  </div>
+
+  <footer>
+    SciVerify is a personal project for checking scientific claims. It doesn't replace professional fact-checking, peer review, or your own judgement — it's a structured starting point.
+  </footer>
+
+</div>
+
+</body>
+</html>

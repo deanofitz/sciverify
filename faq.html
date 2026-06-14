@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tips & Tricks — SciVerify</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=Figtree:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0f0e;
+    --paper: #f5f2eb;
+    --paper-dark: #ede9df;
+    --accent: #c8401a;
+    --accent-light: #e8835f;
+    --verified: #2d6a4f;
+    --contested: #e9730c;
+    --unconfirmed: #7b5ea7;
+    --self-ref: #1a5276;
+    --rule: #c8b89a;
+    --muted: #7a7060;
+    --step-bg: #f0ece3;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Figtree', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .nav-logo {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.4rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+  }
+
+  .nav-back {
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: color 0.2s;
+  }
+
+  .nav-back:hover { color: var(--ink); }
+
+  /* LAYOUT */
+  .page-wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 8rem 2rem 6rem;
+  }
+
+  /* HEADER */
+  .page-header {
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .page-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.8rem;
+  }
+
+  .page-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 2.6rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+
+  .page-subtitle {
+    font-size: 1rem;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 580px;
+  }
+
+  /* JUMP NAV */
+  .jump-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .jump-link {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    background: var(--step-bg);
+    border: 1px solid var(--rule);
+    padding: 0.45rem 0.8rem;
+    border-radius: 2px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .jump-link:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* FAQ SECTIONS (accordion) */
+  .faq-section {
+    background: var(--step-bg);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    margin-bottom: 1.2rem;
+    overflow: hidden;
+  }
+
+  .faq-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.2rem 1.6rem;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .faq-icon {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    background: rgba(200, 64, 26, 0.08);
+    padding: 0.25rem 0.55rem;
+    border-radius: 2px;
+    white-space: nowrap;
+    transition: transform 0.25s ease;
+  }
+
+  .faq-section.open .faq-icon { transform: rotate(45deg); }
+
+  .faq-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.15rem;
+    flex: 1;
+  }
+
+  .faq-body {
+    display: none;
+    padding: 0 1.6rem 1.6rem;
+    font-size: 0.92rem;
+    line-height: 1.65;
+  }
+
+  .faq-section.open .faq-body { display: block; }
+
+  .faq-body p { margin-bottom: 0.9rem; }
+  .faq-body p:last-child { margin-bottom: 0; }
+
+  .faq-body ul, .faq-body ol {
+    margin: 0 0 0.9rem 1.3rem;
+  }
+
+  .faq-body li { margin-bottom: 0.5rem; }
+
+  .faq-body strong { font-weight: 500; }
+
+  .faq-body code {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85em;
+    background: rgba(15,15,14,0.06);
+    padding: 0.1rem 0.35rem;
+    border-radius: 2px;
+  }
+
+  /* TOOL LINKS */
+  .tool-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    text-decoration: none;
+    margin-top: 0.4rem;
+    margin-right: 1rem;
+    transition: opacity 0.2s;
+  }
+
+  .tool-link:hover { opacity: 0.7; }
+
+  /* CALLOUT */
+  .faq-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    background: rgba(200,64,26,0.06);
+    border-left: 3px solid var(--accent);
+    padding: 0.7rem 0.9rem;
+    border-radius: 0 3px 3px 0;
+    margin: 0.9rem 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .faq-note-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    white-space: nowrap;
+    padding-top: 0.1rem;
+  }
+
+  /* GLOSSARY */
+  .glossary-item {
+    margin-bottom: 1.1rem;
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .glossary-item:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .glossary-term {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.05rem;
+    margin-bottom: 0.3rem;
+    color: var(--ink);
+  }
+
+  .glossary-def {
+    font-size: 0.9rem;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  .glossary-def em { color: var(--muted); font-style: italic; }
+
+  /* COMPARISON TABLE (good vs bad journalism) */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .compare-col {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 1rem;
+  }
+
+  .compare-col h4 {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.7rem;
+  }
+
+  .compare-col.good h4 { color: var(--verified); }
+  .compare-col.bad h4 { color: var(--accent); }
+
+  .compare-col ul { margin: 0 0 0 1.1rem; }
+  .compare-col li { margin-bottom: 0.5rem; font-size: 0.85rem; line-height: 1.5; }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    nav { padding: 1rem 1.2rem; }
+    .nav-links { gap: 1rem; }
+    .nav-back span.nav-back-text { display: none; }
+    .page-wrap { padding: 6rem 1.2rem 4rem; }
+    .page-title { font-size: 1.9rem; }
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Sci<span>Verify</span></a>
+  <div class="nav-links">
+    <a href="checklist.html" class="nav-back">↗ <span class="nav-back-text">Checklist</span></a>
+    <a href="index.html" class="nav-back">← <span class="nav-back-text">Home</span></a>
+  </div>
+</nav>
+
+<div class="page-wrap">
+
+  <div class="page-header">
+    <div class="page-label">Tips &amp; Tricks</div>
+    <h1 class="page-title">Checking science claims yourself</h1>
+    <p class="page-subtitle">A quick-reference guide for the searches, terms, and habits that make claim-checking faster — written for people who aren't scientists.</p>
+  </div>
+
+  <div class="jump-nav">
+    <a href="#redflags" class="jump-link">Red flags</a>
+    <a href="#searchtricks" class="jump-link">Search tricks</a>
+    <a href="#readingpapers" class="jump-link">Reading a paper</a>
+    <a href="#paywalls" class="jump-link">Paywalls</a>
+    <a href="#wikipedia" class="jump-link">Wikipedia</a>
+    <a href="#journalism" class="jump-link">Good vs bad journalism</a>
+    <a href="#glossary" class="jump-link">Glossary</a>
+  </div>
+
+  <!-- RED FLAGS -->
+  <div class="faq-section open" id="redflags">
+    <div class="faq-head" onclick="toggleFaq(this)">
+      <span class="faq-icon">−</span>
+      <span class="faq-title">Common red flags in science headlines</span>
+    </div>
+    <div class="faq-body">
+      <p>None of these prove a claim is wrong on their own — but each one means the claim needs more checking before you trust it.</p>
+      <ul>
+        <li><strong>"New study shows…"</strong> — one study is rarely enough. Check whether others have found the same thing.</li>
+        <li><strong>"Scientists discover…"</strong> — a discovery is a starting point, not a conclusion. It needs replication.</li>
+        <li><strong>Causal language from an observational study</strong> — words like <em>causes</em>, <em>triggers</em>, <em>leads to</em> require a randomised controlled trial. If the study just watched people, it can show a connection, not a cause.</li>
+        <li><strong>A big percentage with no real numbers</strong> — "doubles your risk" of something extremely rare is still extremely rare. Look for the actual numbers behind the percentage.</li>
+        <li><strong>Emotive words</strong> — "miracle", "breakthrough", "cure", "bombshell". Real findings are usually more modest than the headline suggests.</li>
+        <li><strong>No link to the actual paper</strong> — if the article doesn't name or link the study, that's a sign the reporting hasn't engaged closely with the research.</li>
+        <li><strong>Only the study's own authors are quoted</strong> — good reporting usually includes an independent expert's view too.</li>
+        <li><strong>Funding not mentioned</strong> — if a company with a financial interest funded the work and the article doesn't say so, that's worth checking separately.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SEARCH TRICKS -->
+  <div class="faq-section" id="searchtricks">
+    <div class="faq-head" onclick="toggleFaq(this)">
+      <span class="faq-icon">+</span>
+      <span class="faq-title">Google search tricks</span>
+    </div>
+    <div class="faq-body">
+      <p>A few extra words in your search can save a lot of time.</p>
+      <ul>
+        <li><strong>Add "criticism" or "controversy"</strong> after a study or topic name to find pushback — e.g. <code>"red meat cancer study" criticism</code>.</li>
+        <li><strong>Add "debunked"</strong> to check whether a viral claim has already been addressed — e.g. <code>5G health effects debunked</code>.</li>
+        <li><strong>Use quotation marks around exact paper titles</strong> — e.g. <code>"Overweight and Obesity in Patients with Congenital Heart Disease"</code>. Without quotes, Google searches each word separately and the results are far less useful.</li>
+        <li><strong>Search "[organisation] funding"</strong> or use a dedicated tool — <a href="https://whofundsyou.org" target="_blank" class="tool-link">↗ WhoFundsYou.org</a> for UK organisations, <a href="https://www.opensecrets.org" target="_blank" class="tool-link">↗ OpenSecrets</a> for US ones.</li>
+        <li><strong>Check whether a journal is predatory</strong> — search <code>[journal name] Beall's list</code>, or check whether it's listed on the <a href="https://doaj.org" target="_blank" class="tool-link">↗ Directory of Open Access Journals (DOAJ)</a>. A journal that's neither reputable nor on DOAJ is a red flag regardless of what the paper says.</li>
+        <li><strong>Search the title on Retraction Watch</strong> directly — <a href="https://retractionwatch.com" target="_blank" class="tool-link">↗ retractionwatch.com</a> — to check whether a paper has been withdrawn.</li>
+      </ul>
+      <div class="faq-note">
+        <span class="faq-note-label">Why it matters</span>
+        <span>These searches take seconds and often surface the exact context — disputes, funding, retraction — that a headline leaves out.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- READING A PAPER -->
+  <div class="faq-section" id="readingpapers">
+    <div class="faq-head" onclick="toggleFaq(this)">
+      <span class="faq-icon">+</span>
+      <span class="faq-title">How to read a scientific paper without getting lost</span>
+    </div>
+    <div class="faq-body">
+      <p>You don't need to read a paper start to finish, and you don't need to understand the statistics to get useful information from it. Most papers follow the same structure:</p>
+      <ul>
+        <li><strong>Abstract</strong> — a short summary of the whole paper. Start here.</li>
+        <li><strong>Introduction</strong> — why the researchers did this study, and what was already known.</li>
+        <li><strong>Methods</strong> — how the study was done. Worth a glance to check the type of study (see the glossary for RCT vs observational), but you don't need to follow every detail.</li>
+        <li><strong>Results</strong> — what they actually found, usually with numbers and charts.</li>
+        <li><strong>Discussion</strong> — what the researchers think the results mean, and how they fit with other research.</li>
+        <li><strong>Limitations</strong> — sometimes its own section, sometimes part of the discussion. This is where researchers admit what might be wrong with their own study. It's one of the most useful sections for a non-specialist.</li>
+        <li><strong>Funding / conflicts of interest / acknowledgements</strong> — usually right at the end. Always worth checking.</li>
+      </ul>
+      <p><strong>A practical order to read in:</strong> Abstract → Limitations → Discussion → Funding. That combination usually tells you most of what you need — what was found, what the researchers themselves admit is uncertain, what they think it means, and who paid for it. Only dig into the Methods and Results in detail if something in those sections doesn't add up.</p>
+    </div>
+  </div>
+
+  <!-- PAYWALLS -->
+  <div class="faq-section" id="paywalls">
+    <div class="faq-head" onclick="toggleFaq(this)">
+      <span class="faq-icon">+</span>
+      <span class="faq-title">What to do when you hit a paywall</span>
+    </div>
+    <div class="faq-body">
+      <p>Many papers that look paywalled have a free version somewhere else. Try these, in order:</p>
+      <ol>
+        <li><strong>Search the exact title on Google Scholar</strong> — <a href="https://scholar.google.com" target="_blank" class="tool-link">↗ scholar.google.com</a>. Free PDF links, when they exist, often appear on the right-hand side of the result.</li>
+        <li><strong>Check preprint and repository servers</strong> — many papers have a free preprint version on <a href="https://arxiv.org" target="_blank" class="tool-link">↗ arXiv</a>, <a href="https://www.biorxiv.org" target="_blank" class="tool-link">↗ bioRxiv</a>, <a href="https://www.medrxiv.org" target="_blank" class="tool-link">↗ medRxiv</a>, or <a href="https://www.ncbi.nlm.nih.gov/pmc/" target="_blank" class="tool-link">↗ PubMed Central (PMC)</a>. If you use a preprint version, remember to apply the Preprint Handling Rule — it may differ slightly from the final published version.</li>
+        <li><strong>Search for a university repository copy</strong> — try <code>"[paper title]" filetype:pdf</code>. Many universities host free copies of their researchers' published work.</li>
+        <li><strong>Email the corresponding author</strong> — their email is usually listed on the paper. Most researchers are happy to send a copy on request; this is normal and common.</li>
+      </ol>
+      <div class="faq-note">
+        <span class="faq-note-label">Note</span>
+        <span>Stick to these legitimate routes. Sites that host pirated copies of papers carry legal and security risks and aren't covered here.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIKIPEDIA -->
+  <div class="faq-section" id="wikipedia">
+    <div class="faq-head" onclick="toggleFaq(this)">
+      <span class="faq-icon">+</span>
+      <span class="faq-title">When Wikipedia is a useful starting point</span>
+    </div>
+    <div class="faq-body">
+      <p>Wikipedia isn't a source you'd cite in a verification — but it's often a good map to find sources you can cite.</p>
+      <ul>
+        <li><strong>Good for:</strong> getting background on a topic, understanding key terms, and seeing how a subject is generally framed before you dig into the primary research.</li>
+        <li><strong>Best feature:</strong> the <strong>References</strong> section at the bottom of most articles. These links often lead straight to the primary papers, reviews, or professional body statements you actually need.</li>
+        <li><strong>Be more cautious on:</strong> very recent events, and topics that are actively contested or politically charged — these pages can change quickly and may reflect an ongoing edit dispute rather than settled understanding.</li>
+        <li><strong>Rule of thumb:</strong> use Wikipedia to get oriented and find sources, then verify the claim against those sources directly — not against the Wikipedia article itself.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- GOOD VS BAD JOURNALISM -->
+  <div class="faq-section" id="journalism">
+    <div class="faq-head" onclick="toggleFaq(this)">
+      <span class="faq-icon">+</span>
+      <span class="faq-title">How to tell good science journalism from bad</span>
+    </div>
+    <div class="faq-body">
+      <p>Good science journalism and bad science journalism can cover the exact same study — the difference is in how it's framed.</p>
+      <div class="compare-grid">
+        <div class="compare-col good">
+          <h4>Signs of good reporting</h4>
+          <ul>
+            <li>Links to or clearly names the original study</li>
+            <li>States the study type (e.g. "an observational study of...")</li>
+            <li>Includes real numbers, not just percentages</li>
+            <li>Quotes an independent expert, not just the study authors</li>
+            <li>Mentions limitations or caveats</li>
+            <li>Uses careful language ("linked to", "associated with") that matches what the study actually found</li>
+          </ul>
+        </div>
+        <div class="compare-col bad">
+          <h4>Signs of weaker reporting</h4>
+          <ul>
+            <li>No link or name for the source study</li>
+            <li>Headline states a cause when the study only found a connection</li>
+            <li>Percentage with no real numbers behind it</li>
+            <li>Only quotes people involved in the study</li>
+            <li>No mention of limitations, funding, or sample size</li>
+            <li>Headline uses "could" or "may" but the body talks about it as settled fact</li>
+          </ul>
+        </div>
+      </div>
+      <p>The same article can score well on some of these and badly on others — it's a spectrum, not a pass/fail. Use it as a quick gut-check on how much extra digging a given article needs.</p>
+    </div>
+  </div>
+
+  <!-- GLOSSARY -->
+  <div class="faq-section" id="glossary">
+    <div class="faq-head" onclick="toggleFaq(this)">
+      <span class="faq-icon">+</span>
+      <span class="faq-title">Glossary — what researchers call this</span>
+    </div>
+    <div class="faq-body">
+      <p>Plain-English explanations of the terms used throughout the checklist.</p>
+
+      <div class="glossary-item">
+        <div class="glossary-term">Peer review</div>
+        <div class="glossary-def">Independent experts in the field check a study before it's published, looking for errors in methods, reasoning, or analysis. It doesn't guarantee a study is correct — but it means at least one outside expert has looked at it critically before it reached the public.</div>
+      </div>
+
+      <div class="glossary-item">
+        <div class="glossary-term">Systematic review</div>
+        <div class="glossary-def">A study that gathers and re-examines <em>all</em> the research on a specific question, using a defined method to find and assess every relevant study — rather than presenting one new experiment. Generally more reliable than any single study it includes.</div>
+      </div>
+
+      <div class="glossary-item">
+        <div class="glossary-term">Meta-analysis</div>
+        <div class="glossary-def">A type of systematic review that combines the numerical results of many studies into one overall statistical result. Useful for spotting an overall pattern that any single study might be too small to show clearly.</div>
+      </div>
+
+      <div class="glossary-item">
+        <div class="glossary-term">RCT (Randomised Controlled Trial)</div>
+        <div class="glossary-def">Participants are randomly assigned to a treatment group or a comparison group, so that — on average — the only systematic difference between the groups is the treatment itself. This is the strongest type of study design for showing that something <em>causes</em> an effect, rather than just being linked to it.</div>
+      </div>
+
+      <div class="glossary-def" style="margin-top:-0.6rem; margin-bottom: 1.1rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--rule);"></div>
+
+      <div class="glossary-item">
+        <div class="glossary-term">Observational study</div>
+        <div class="glossary-def">Researchers observe what happens to people or groups without controlling who gets what — for example, comparing health outcomes between people who already smoke and people who don't. Useful for spotting connections, but can't prove cause on its own because other differences between the groups could explain the result.</div>
+      </div>
+
+      <div class="glossary-item">
+        <div class="glossary-term">Correlation vs causation</div>
+        <div class="glossary-def">Two things happening together (correlation) doesn't mean one causes the other (causation). Classic example: ice cream sales and drowning deaths both rise in summer — ice cream doesn't cause drowning; a third factor (hot weather, more swimming) explains both.</div>
+      </div>
+
+      <div class="glossary-item">
+        <div class="glossary-term">Replication</div>
+        <div class="glossary-def">Other, independent researchers running the same or a similar test and getting the same result. Replication — not a single impressive study — is what makes a finding reliable.</div>
+      </div>
+
+      <div class="glossary-item">
+        <div class="glossary-term">Relative risk vs absolute risk</div>
+        <div class="glossary-def">"Doubles your risk" is a <em>relative</em> figure — it tells you nothing on its own. If a condition affects 1 in a million people, doubling that risk makes it 2 in a million — still extremely rare. The <em>absolute</em> numbers (the real chance before and after) are what actually matter for deciding how concerned to be.</div>
+      </div>
+
+      <div class="glossary-item">
+        <div class="glossary-term">Confidence interval</div>
+        <div class="glossary-def">A range showing how precise a result is, alongside the headline number. A narrow range means the study's estimate is fairly precise; a wide range means the true value could be quite different from the number reported — even if that number sounds impressive.</div>
+      </div>
+
+      <div class="glossary-item">
+        <div class="glossary-term">p-value</div>
+        <div class="glossary-def">A measure of how likely it is that a result this size could have happened by chance alone, if there were actually no effect. A small p-value (commonly under 0.05) suggests the result probably isn't just random noise — but it says nothing about how <em>big</em> or <em>important</em> the effect is.</div>
+      </div>
+
+      <div class="glossary-item">
+        <div class="glossary-term">Preprint</div>
+        <div class="glossary-def">A paper shared publicly before it's gone through peer review. Preprints can be valuable for sharing findings quickly, but should be treated as provisional — flag this explicitly if you're relying on one.</div>
+      </div>
+
+      <div class="glossary-item">
+        <div class="glossary-term">Retraction</div>
+        <div class="glossary-def">A paper that has been formally withdrawn by the journal or authors, usually because of a serious error, data problem, or misconduct found after publication. A retracted paper cannot be used as evidence, no matter how the original finding is framed elsewhere.</div>
+      </div>
+
+      <div class="glossary-item">
+        <div class="glossary-term">Falsifiability</div>
+        <div class="glossary-def">A claim is falsifiable if there's some test or observation that could, in principle, prove it wrong. Claims that are worded so that no possible evidence could ever count against them aren't really testable — and that's a weakness, not a strength.</div>
+      </div>
+
+      <div class="glossary-item">
+        <div class="glossary-term">Funding conflict / conflict of interest</div>
+        <div class="glossary-def">When the people or organisations funding a study have a financial or other interest in a particular result. This doesn't automatically mean the research is wrong — but research funded by an interested party is, on average, more likely to reach conclusions favourable to that party. It's a reason for extra scrutiny, not an automatic disqualifier.</div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function toggleFaq(headEl) {
+    const section = headEl.closest('.faq-section');
+    section.classList.toggle('open');
+    section.querySelector('.faq-icon').textContent = section.classList.contains('open') ? '−' : '+';
+  }
+
+  // Open the matching section if the page is loaded with a #hash link
+  window.addEventListener('DOMContentLoaded', () => {
+    if (location.hash) {
+      const target = document.querySelector(location.hash);
+      if (target && target.classList.contains('faq-section')) {
+        target.classList.add('open');
+        target.querySelector('.faq-icon').textContent = '−';
+        setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
